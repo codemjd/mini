@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - godot-beginner
+      - feat/embedded-mentor-shell
     paths:
       - "patches/godot-4.7.2/**"
       - "addons/godot_mentor/**"
@@ -80,6 +81,11 @@ jobs:
       - name: Apply Android Arabic-first editor patch
         run: python patches/godot-4.7.2/native/apply_android_arabic_default.py godot-source/editor/settings/editor_settings.cpp
 
+      - name: Apply built-in Godot Mentor editor integration
+        run: |
+          python patches/godot-4.7.2/native/apply_embedded_mentor.py godot-source
+          python patches/godot-4.7.2/native/apply_embedded_mentor.py godot-source
+
       - name: Apply Godot Mentor Android application branding
         run: python patches/godot-4.7.2/native/apply_android_editor_branding.py godot-source/platform/android/java/editor/build.gradle
 
@@ -90,6 +96,7 @@ jobs:
             addons/godot_mentor \
             docs/LESSON_CURRICULUM.md \
             docs/ANDROID_STRATEGY.md \
+            docs/EMBEDDED_MENTOR_PLAN.md \
             README.md
 
       - name: Upload Godot Mentor project bundle
