@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - godot-beginner
+      - feat/embedded-mentor-shell
     paths:
       - "patches/godot-4.7.2/**"
       - ".github/workflows/validate-native-patches.yml"
@@ -34,6 +35,25 @@ jobs:
           grep -F 'int default_ui_layout_direction = 0;' /tmp/editor_settings.cpp
           grep -F 'default_ui_layout_direction = 2;' /tmp/editor_settings.cpp
           python patches/godot-4.7.2/native/apply_android_arabic_default.py /tmp/editor_settings.cpp
+
+      - name: Validate embedded Godot Mentor editor integration
+        run: |
+          set -euo pipefail
+          python patches/godot-4.7.2/native/apply_embedded_mentor.py godot-source
+          python patches/godot-4.7.2/native/apply_embedded_mentor.py godot-source
+          test -s godot-source/editor/plugins/godot_mentor_editor_plugin.h
+          test -s godot-source/editor/plugins/godot_mentor_editor_plugin.cpp
+          grep -F '#include "editor/plugins/godot_mentor_editor_plugin.h"' godot-source/editor/register_editor_types.cpp
+          grep -F 'EditorPlugins::add_by_type<GodotMentorEditorPlugin>();' godot-source/editor/register_editor_types.cpp
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("godot-source")
+          allowed = ["editor/register_editor_types.cpp", "editor/plugins/godot_mentor_editor_plugin.h", "editor/plugins/godot_mentor_editor_plugin.cpp"]
+          for path in allowed:
+              assert (root / path).is_file(), f"Missing editor integration file: {path}"
+          assert not (root / "core").joinpath("godot_mentor").exists()
+          print("Embedded Mentor patch is confined to editor sources.")
+          PY
 
       - name: Validate Android app branding patch
         run: |
