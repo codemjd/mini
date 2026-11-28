@@ -1,6 +1,9 @@
 name: Validate Godot Mentor Native Patches
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - godot-beginner
