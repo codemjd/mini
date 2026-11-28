@@ -1,18 +1,44 @@
 # استراتيجية Android والهاتف المستهدف
 
+## حالة البناء الحالية — 28 نوفمبر 2026
+
+تم إنتاج محرر Godot Android ARM64 مع تعديلات مرشد Godot عبر GitHub Actions.
+
+- Godot: 4.7.2-stable.
+- الفرع: `cloud-build-cache`.
+- Commit: `67e41e093a71918a750f96f5d4d8b17c2b128bf3`.
+- Workflow run: [46134390108](https://github.com/codemjd/mini/actions/runs/46134390108).
+- النتيجة: جميع خطوات المهمة نجحت.
+- APK: [تنزيل مباشر](https://github.com/codemjd/mini/releases/download/godot-mentor-android-5/android_editor-android-debug.apk).
+- الإصدار: [godot-mentor-android-5](https://github.com/codemjd/mini/releases/tag/godot-mentor-android-5).
+- الحجم: 167,064,301 بايت.
+- تحقق توقيع APK بواسطة `apksigner` وحُسب SHA-256.
+- هذا Debug APK. لم يثبت بعد على جهاز فعلي، ولا يُعد إصدار متجر أو ضمان توافق نهائي.
+
 ## ما نعرفه عن المحرر الرسمي
 
-Godot يقدم محرر Android يستطيع إنشاء وتطوير وتصدير مشاريع 2D و3D. الوثائق الرسمية تصف التجربة بأنها Early Access، وتشترط Android 5 أو أحدث مع دعم OpenGL 3 على الأقل.
-
-القيود المعلنة في وثائق Godot 4.7:
+Godot يقدم محرر Android يستطيع إنشاء وتطوير وتصدير مشاريع 2D و3D. التجربة على Android ما تزال ذات قيود، منها:
 - لا يوجد دعم C#/Mono داخل محرر Android.
 - لا يدعم محررات السكربت الخارجية.
 - لا يُنصح بـ Forward+ على Android بسبب الأداء.
 - تجربة الاستخدام ليست محسّنة بعد لشكل الهواتف الصغيرة.
-- توصي الوثائق بلوحة مفاتيح وفأرة Bluetooth لتحسين الإنتاجية.
+- توصي الوثائق بلوحة مفاتيح وفأرة لتحسين الإنتاجية.
 
-المصدر:
-https://docs.godotengine.org/en/4.7/tutorials/editor/using_the_android_editor.html
+المصدر: https://docs.godotengine.org/en/stable/tutorials/editor/using_the_android_editor.html
+
+## الجهاز المستهدف
+
+- هاتف Xiaomi Mi A3.
+- Android 11.
+- Snapdragon 665 / Adreno 610.
+- RAM: 4 GB.
+- الشاشة: 6.09 بوصة.
+
+تذكر وثائق Godot الحالية أن الحد الأدنى لمحرر Android الأصلي هو 3GB RAM، والموصى به 6GB. كما تتطلب طبقة Compatibility دعم OpenGL ES 3.0 على الأقل. مواصفات Mi A3 الرسمية تؤكد Snapdragon 665 وAdreno 610 وذاكرة 4GB؛ لذلك الجهاز مرشح معقول للتجربة، لكنه أقل من الذاكرة الموصى بها. لا نضمن السلاسة قبل الاختبار على الجهاز نفسه.
+
+المراجع:
+- https://docs.godotengine.org/en/latest/about/system_requirements.html
+- https://www.mi.com/uk/mi-a3/specs/
 
 ## دعم اللمس الموجود أصلًا في Godot 4.7.2
 
@@ -21,18 +47,9 @@ https://docs.godotengine.org/en/4.7/tutorials/editor/using_the_android_editor.ht
 - `interface/touchscreen/enable_long_press_as_right_click`
 - `interface/touchscreen/haptic_on_long_press`
 - `interface/touchscreen/enable_pan_and_scale_gestures`
-- `interface/touchscreen/scale_gizmo_handles` (القيمة الافتراضية أعلى على أجهزة اللمس).
+- `interface/touchscreen/scale_gizmo_handles`
 
-لذلك لن نكرر هذه الوظائف أو نغيّر قيمها عشوائيًا. سنحافظ على سلوك Godot الأصلي، ونركز تخصيصنا على لوحة المرشد، وتبسيط سير العمل، وتحسين قابلية القراءة واللمس بعد اختبار APK على جهاز فعلي.
-
-## الجهاز المستهدف
-
-المعطيات المتاحة للمشروع:
-- هاتف Xiaomi Mi A3.
-- Android 11.
-- RAM: 4 GB.
-
-يجب التحقق عمليًا من دعم OpenGL 3 ومن مساحة الذاكرة المتاحة. لا نعتبر توافق النظام وحده دليلًا على أن مشروع 3D ثقيل سيعمل بسلاسة.
+لن نكرر هذه الوظائف أو نغيّر قيمها عشوائيًا. سنحافظ على سلوك Godot الأصلي، ونركز تخصيصنا على لوحة المرشد وتبسيط سير العمل وقابلية القراءة.
 
 ## قرارات الأداء الأولية
 
@@ -43,41 +60,21 @@ https://docs.godotengine.org/en/4.7/tutorials/editor/using_the_android_editor.ht
 - نفصل الدروس والمواد بحيث يمكن تنزيل الدروس الإضافية عند الطلب لاحقًا.
 - لا نطلب لوحة مفاتيح خارجية كشرط، لكن يمكن دعمها كخيار إنتاجية.
 
-## بناء محرر Godot Android نفسه
-
-تشرح الوثائق الرسمية بناء محرر Android من المصدر باستخدام SCons. مثال ARM64:
-
-scons platform=android arch=arm64 production=yes target=editor generate_android_binaries=yes
-
-وتذكر أن الناتج يوضع في:
-bin/android_editor_builds/
-
-المتطلبات الرسمية تتضمن Python 3.9+ وSCons 4.4+ وAndroid SDK وJDK 17. ويُطلب أن يطابق المحرر وقوالب التصدير الإصدار/الالتزام البرمجي نفسه.
-
-في نسخة Godot 4.7.2:
-- NDK: 29.0.14206865.
-- Android compile/target SDK: 36.
-- Build Tools: 36.1.0.
-- الحد الأدنى API: 24.
-
-المراجع:
-https://docs.godotengine.org/en/stable/engine_details/development/compiling/compiling_for_android.html
-https://github.com/godotengine/godot/blob/4.7.2-stable/platform/android/detect.py
-https://github.com/godotengine/godot/blob/4.7.2-stable/platform/android/java/app/config.gradle
-
 ## الفرق بين تطبيقين
 
 - Godot Editor APK: التطبيق الذي يفتح المحرر لإنشاء المشاريع وتعديلها.
 - لعبة Android APK: التطبيق الناتج من تصدير مشروع اللعبة.
 
-هدفنا النهائي هو بناء محرر Godot مشتق ومحسّن للمبتدئ، وليس مجرد تصدير مثال تعليمي على أنه المحرر.
+هدفنا هو محرر Godot مشتق ومحسّن للمبتدئ، وليس مجرد تصدير مثال تعليمي على أنه المحرر.
 
-## مراحل Android
+## المراحل التالية
 
-1. إثبات عمل الإضافة التعليمية في Godot 4.7.2.
-2. فحص الواجهة على الهاتف وتحديد عناصر المحرر التي تحتاج تصغيرًا أو إعادة تنظيم.
-3. تعديل موارد/واجهة Android Editor الأصلية بصورة محدودة.
-4. بناء APK ARM64 عبر CI وإرفاقه كأثر بناء.
-5. اختبار تثبيت وتشغيل فعلي على جهاز Android قبل وصفه بأنه جاهز.
+1. تثبيت APK على جهاز Android فعلي والتحقق من فتحه وعدم انهياره.
+2. التحقق من ظهور اسم التطبيق والهوية العربية وسلوك RTL.
+3. فتح مشروع مرشد Godot والتحقق من ظهور الإضافة والـ20 درسًا.
+4. تجربة درس الحركة وإنشاء مشهد التدريب وتشغيله.
+5. اختبار لوحة المفاتيح واللمس والتمرير وحجم الخط على شاشة هاتف.
+6. قياس استهلاك الذاكرة والحرارة والأداء في مشروع 2D بسيط.
+7. معالجة العيوب الفعلية قبل أي ادعاء بأن التجربة محسّنة بالكامل للهاتف.
 
-لا نعلن نجاح مرحلة 4 أو 5 قبل وجود ملف APK وفحصه ثم اختباره على جهاز فعلي.
+لا نعلن نجاح الاختبار على الهاتف قبل تنفيذه فعليًا.
