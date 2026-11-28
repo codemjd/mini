@@ -1,6 +1,9 @@
 name: Build Godot Mentor Android Editor
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - godot-beginner
