@@ -179,9 +179,9 @@ void GodotMentorEditorPlugin::_update_context() {
 '''
 
 def replace_once(text: str, old: str, new: str, label: str) -> str:
-    count = text.count(old)
-    if count == 0 and new in text:
+    if new in text:
         return text
+    count = text.count(old)
     if count != 1:
         raise SystemExit(f"Refusing patch: expected one {label} anchor, found {count}.")
     return text.replace(old, new, 1)
@@ -198,6 +198,13 @@ def apply(root: Path) -> None:
     register = root / "editor/register_editor_types.cpp"
     if not register.is_file():
         raise SystemExit(f"Not a Godot source tree: missing {register}")
+    header_path = root / "editor/plugins/godot_mentor_editor_plugin.h"
+    source_path = root / "editor/plugins/godot_mentor_editor_plugin.cpp"
+    for candidate in (header_path, source_path):
+        if candidate.exists():
+            expected = HEADER if candidate == header_path else SOURCE
+            if candidate.read_text(encoding="utf-8") != expected:
+                raise SystemExit(f"Refusing to overwrite an existing different file: {candidate}")
     text = register.read_text(encoding="utf-8")
     text = replace_once(
         text,
@@ -212,8 +219,8 @@ def apply(root: Path) -> None:
         "built-in plugin registration",
     )
     register.write_text(text, encoding="utf-8")
-    write_idempotent(root / "editor/plugins/godot_mentor_editor_plugin.h", HEADER)
-    write_idempotent(root / "editor/plugins/godot_mentor_editor_plugin.cpp", SOURCE)
+    write_idempotent(header_path, HEADER)
+    write_idempotent(source_path, SOURCE)
     print("Godot Mentor built-in editor plugin applied successfully.")
 
 if __name__ == "__main__":
