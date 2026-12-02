@@ -125,7 +125,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          scons platform=android arch=arm64 production=yes target=editor generate_android_binaries=yes swappy=yes -j3 2>&1 | tee "$GITHUB_WORKSPACE/godot-android-scons.log"
+          scons platform=android arch=arm64 production=yes target=editor generate_android_binaries=yes swappy=yes -j4 2>&1 | tee "$GITHUB_WORKSPACE/godot-android-scons.log"
 
       - name: Upload Godot Android SCons build log
         if: always()
