@@ -166,7 +166,7 @@ void GodotMentorEditorPlugin::_update_context() {
 		return;
 	}
 
-	Node *node = selected_nodes[0];
+	Node *node = Object::cast_to<Node>(selected_nodes[0]);
 	if (!node) {
 		selection_title->set_text("العنصر المحدد غير متاح");
 		selection_body->set_text("أعد تحديد العقدة من شجرة المشهد.");
