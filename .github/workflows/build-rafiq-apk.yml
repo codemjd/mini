@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate embedded app JavaScript
         run: |
-          node -e "const fs=require('fs');const html=fs.readFileSync('rafiq-aldhikr/index.html','utf8');const match=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!match)throw new Error('App script not found');new Function(match[1]);console.log('JavaScript syntax is valid');"
+          node -e "const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const match=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!match)throw new Error('App script not found');new Function(match[1]);console.log('JavaScript syntax is valid');"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
