@@ -15,7 +15,18 @@ main{padding:0 14px 28px;max-width:760px;margin:auto}.panel{display:none}.panel.
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 3px 14px #18372a08}
 h2{font-size:20px;margin:8px 0}h3{margin:0 0 8px;font-size:17px}.muted{color:var(--muted);font-size:13px}
 .dhikr{font-size:20px;line-height:2.1;margin:10px 0;text-align:center}.meta{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.counter{font-size:30px;font-weight:800;color:var(--accent);min-width:50px;text-align:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.counter{font-size:42px;font-weight:800;color:var(--accent);min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
+.tasbih-wrap{display:grid;place-items:center;padding:18px 0}
+.ring{width:210px;height:210px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--progress,0%),#e5ece6 0);position:relative}
+.ring:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#fff}
+.ring-inner{position:relative;z-index:1;text-align:center}
+.ring-inner small{display:block;color:var(--muted)}
+.tasbih-btn{width:100%;min-height:62px;font-size:19px;border-radius:18px;touch-action:manipulation}
+.progress-track{height:8px;background:#e6ece7;border-radius:99px;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;width:0;background:var(--accent);transition:width .15s}
+.review-tag{display:inline-block;background:#fff2d8;color:#79510b;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}
+.review-card{border-style:dashed}
+select{font:inherit;border:1px solid var(--line);border-radius:12px;padding:9px;background:#fff;color:var(--ink)}
 .prayers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.prayer{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff}.prayer label{display:flex;align-items:center;gap:8px}
 textarea,input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%}
 .small{font-size:12px}.danger{color:#8b3c30}.empty{color:var(--muted);text-align:center;padding:22px}
@@ -26,26 +37,56 @@ textarea,input{font:inherit;padding:10px;border:1px solid var(--line);border-rad
 <button class="active" data-tab="library">الأذكار</button><button data-tab="prayer">متابعة الصلاة</button><button data-tab="tasbih">عداد التسبيح</button><button data-tab="about">حول التطبيق</button>
 </nav>
 <main>
-<section id="library" class="panel active"><h2>الأذكار المعتمدة</h2><p class="muted">لا تُعرض هنا مادة قيد المراجعة. النصوص التالية هي العناصر الأربعة المعتمدة في سجل المشروع.</p><div id="adhkar"></div></section>
+<section id="library" class="panel active"><h2>الأذكار المعتمدة</h2><p class="muted">لا تُعرض هنا مادة قيد المراجعة. النصوص التالية هي العناصر الأربعة المعتمدة في سجل المشروع.</p><div id="adhkar"></div><h2 style="margin-top:22px">أدعية مرشّحة للمراجعة</h2><p class="muted">هذه النصوص أُلحقت من مصادر الحديث، لكنها تبقى منفصلة عن المكتبة المعتمدة حتى إتمام فحص العلل والنقد. لا تُعامل كاعتماد نهائي.</p><div id="reviewAdhkar"></div></section>
 <section id="prayer" class="panel"><h2>متابعة الصلوات</h2><p class="muted">سجّل ما أديته بنفسك. عدم التسجيل لا يعني أن الصلاة فائتة.</p><div class="card"><label>التاريخ <input type="date" id="day"></label><div class="prayers" id="prayers"></div><p id="prayerSummary" class="muted"></p><button class="btn" id="clearDay">مسح تسجيلات هذا اليوم</button></div></section>
-<section id="tasbih" class="panel"><h2>عداد التسبيح</h2><div class="card" style="text-align:center"><div id="count" class="counter">0</div><div class="actions" style="justify-content:center;margin:14px"><button class="btn primary" id="plus">تسبيحة +1</button><button class="btn" id="reset">تصفير</button></div><p class="muted">العداد اختياري ولا يفرض عدداً على ذكر لم يثبت له عدد.</p></div></section>
+<section id="tasbih" class="panel"><h2>المسبحة الإلكترونية</h2><div class="card">
+<label for="tasbihText">الذكر الذي تسبّح به</label><select id="tasbihText"><option>سبحان الله</option><option>الحمد لله</option><option>الله أكبر</option><option>لا إله إلا الله</option><option>أستغفر الله</option><option>سبحان الله وبحمده</option><option>ذكر آخر / عدّ عام</option></select>
+<div class="tasbih-wrap"><div class="ring" id="ring"><div class="ring-inner"><div id="count" class="counter">0</div><small>من <span id="targetLabel">33</span></small></div></div></div>
+<div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+<label for="target">هدف اختياري للدورة</label><select id="target"><option value="33">33</option><option value="100">100</option><option value="custom">عدد مخصص</option><option value="0">دون هدف</option></select>
+<input id="customTarget" type="number" min="1" max="100000" placeholder="اكتب العدد" style="display:none;margin-top:8px">
+<button class="btn primary tasbih-btn" id="plus" style="margin-top:14px">اضغط للتسبيح +1</button>
+<div class="actions" style="justify-content:space-between;margin-top:12px"><button class="btn" id="undo">تراجع −1</button><button class="btn" id="reset">تصفير العداد</button></div>
+<p class="muted" id="tasbihStatus" aria-live="polite">العداد يحفظ العدد على هذا الجهاز.</p>
+<p class="muted">الأعداد المعروضة أهداف تنظيمية اختيارية فقط؛ لا تعني ثبوت عدد شرعي لكل ذكر. لا يوجد صوت أو إعلان.</p>
+</div></section>
 <section id="about" class="panel"><h2>منهج التطبيق</h2><div class="card"><p>المكتبة لا تنشر حديثاً قبل التحقق من لفظه ومصدره وطرقه وأقوال النقاد فيه. وجود الحديث في الصحيحين لا يلغي واجب فحص اختلاف الروايات والعلل.</p><p>البيانات محلية على الجهاز. لا يوجد حساب أو إرسال لسجل الصلاة.</p><p class="muted">هذه نسخة أولية؛ مواقيت الصلاة والتنبيهات غير مضافة. لا يوجد أذان أو تنبيه صوتي.</p></div></section>
 </main>
 <script>
 const data=[
-{title:"سيد الاستغفار",text:"اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.",source:"صحيح البخاري 6306 — شداد بن أوس",note:"يقال صباحاً ومساءً. لا يحدد هذا اللفظ عدداً."},
+{title:"سيد الاستغفار",text:"اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتَ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.",source:"صحيح البخاري 6306 — شداد بن أوس",note:"يقال صباحاً ومساءً. لا يحدد هذا اللفظ عدداً."},
 {title:"سبحان الله وبحمده",text:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",source:"صحيح مسلم 2692 — أبو هريرة",note:"مائة مرة صباحاً ومائة مساءً في الرواية المعتمدة."},
 {title:"ذكر جويرية",text:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",source:"صحيح مسلم 2726 — جويرية بنت الحارث",note:"ثلاث مرات في سياق حديث الصباح."},
 {title:"التهليل مائة مرة",text:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",source:"صحيح البخاري 3293 و6403، وصحيح مسلم 2691 — أبو هريرة",note:"مائة مرة في اليوم؛ لا يشترط الحديث وقتاً حصرياً."}
 ];
+const reviewData=[
+{title:"دعاء أبي بكر الصديق",text:"اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ.",source:"البخاري 834، مسلم 2705 — أبو بكر",note:"في مسلم: «كبيراً»، وبيّن أن قتيبة رواه «كثيراً». نعتمد لفظ البخاري هنا فقط.",url:"https://sunnah.com/bukhari:834"},
+{title:"دعاء الخير في الدنيا والآخرة",text:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الْآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ.",source:"البخاري 6389، مسلم 2690 — أنس بن مالك",note:"ورد أن هذا من أكثر دعاء النبي ﷺ. وهو من القرآن أيضاً: البقرة 201.",url:"https://sunnah.com/muslim:2690"},
+{title:"الاستعاذة من أربع",text:"اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَمِنْ عَذَابِ النَّارِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ.",source:"البخاري 1377، مسلم 588 — أبو هريرة",note:"توجد ألفاظ وسياقات متعددة في مسلم؛ منها الاستعاذة بعد التشهد. لا نخلط بينها.",url:"https://sunnah.com/bukhari:1377"},
+{title:"دعاء الاستغفار الجامع",text:"اللَّهُمَّ اغْفِرْ لِي خَطِيئَتِي وَجَهْلِي، وَإِسْرَافِي فِي أَمْرِي، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، اللَّهُمَّ اغْفِرْ لِي جِدِّي وَهَزْلِي، وَخَطَئِي وَعَمْدِي، وَكُلُّ ذَلِكَ عِنْدِي، اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، وَأَنْتَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",source:"البخاري 6398، مسلم 2719 — أبو موسى الأشعري",note:"نص مسلم هنا؛ للبخاري ترتيب وألفاظ مختلفة في بعض المواضع، فلا تدمج الروايتين.",url:"https://sunnah.com/muslim:2719"},
+{title:"ذكر النوم والاستيقاظ — رواية حذيفة",text:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا. وَإِذَا اسْتَيْقَظَ قَالَ: الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ.",source:"صحيح البخاري 6324 — حذيفة",note:"ولمسلم 2711 رواية البراء بلفظ: «اللهم باسمك أحيا وباسمك أموت». روايتان منفصلتان.",url:"https://sunnah.com/bukhari:6324"},
+{title:"الكلمتان الخفيفتان",text:"سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.",source:"البخاري 6406، مسلم 2694 — أبو هريرة",note:"ترتيب الجملتين في رواية مسلم معكوس: «سبحان الله وبحمده، سبحان الله العظيم».",url:"https://sunnah.com/bukhari:6406"},
+{title:"دعاء الكرب",text:"لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَوَاتِ وَالْأَرْضِ، رَبُّ الْعَرْشِ الْعَظِيمِ.",source:"البخاري 6345، مسلم 2730 — ابن عباس",note:"هذا لفظ البخاري. مسلم يروي لفظاً أطول: «رب العرش الكريم» وفيه زيادة «رب السماوات ورب الأرض».",url:"https://sunnah.com/muslim:2730"}
+];
 const el=(s)=>document.querySelector(s);
-function render(){el("#adhkar").innerHTML=data.map((d,i)=>'<article class="card"><h3>'+(i+1)+'. '+d.title+'</h3><div class="dhikr">'+d.text+'</div><div class="meta">'+d.source+'<br>'+d.note+'</div><div class="actions" style="margin-top:10px"><button class="btn" onclick="copyText('+i+')">نسخ الذكر</button></div></article>').join("")}
+function render(){el("#adhkar").innerHTML=data.map((d,i)=>'<article class="card"><h3>'+(i+1)+'. '+d.title+'</h3><div class="dhikr">'+d.text+'</div><div class="meta">'+d.source+'<br>'+d.note+'</div><div class="actions" style="margin-top:10px"><button class="btn" onclick="copyText('+i+')">نسخ الذكر</button></div></article>').join("");el("#reviewAdhkar").innerHTML=reviewData.map((d,i)=>'<article class="card review-card"><div class="actions" style="justify-content:space-between"><h3>'+d.title+'</h3><span class="review-tag">قيد المراجعة</span></div><div class="dhikr">'+d.text+'</div><div class="meta">'+d.source+'<br>'+d.note+'</div><div class="actions" style="margin-top:10px"><button class="btn" onclick="copyReview('+i+')">نسخ</button><a class="btn" href="'+d.url+'" target="_blank" rel="noopener">المصدر</a></div></article>').join("")}
+window.copyReview=(i)=>navigator.clipboard?.writeText(reviewData[i].text).then(()=>alert("تم النسخ")).catch(()=>alert("تعذر النسخ"));
 window.copyText=(i)=>navigator.clipboard?.writeText(data[i].text).then(()=>alert("تم النسخ")).catch(()=>alert("تعذر النسخ"));
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");el("#"+b.dataset.tab).classList.add("active")});
 const prayers=["الفجر","الظهر","العصر","المغرب","العشاء"];let day=el("#day");day.value=new Date().toISOString().slice(0,10);
 function key(){return "rafiq-prayers-"+day.value}function loadPrayers(){let saved=JSON.parse(localStorage.getItem(key())||"{}");el("#prayers").innerHTML=prayers.map(p=>'<div class="prayer"><label><input type="checkbox" data-p="'+p+'" '+(saved[p]?"checked":"")+'> '+p+'</label></div>').join("");el("#prayers").querySelectorAll("input").forEach(c=>c.onchange=()=>{let s=JSON.parse(localStorage.getItem(key())||"{}");s[c.dataset.p]=c.checked;localStorage.setItem(key(),JSON.stringify(s));summary()});summary()}
 function summary(){let s=JSON.parse(localStorage.getItem(key())||"{}");el("#prayerSummary").textContent="التسجيلات: "+prayers.filter(p=>s[p]).length+" من 5"}
 day.onchange=loadPrayers;el("#clearDay").onclick=()=>{localStorage.removeItem(key());loadPrayers()};loadPrayers();
-let count=0;el("#plus").onclick=()=>{count++;el("#count").textContent=count};el("#reset").onclick=()=>{count=0;el("#count").textContent=0};render();
+let count=Number(localStorage.getItem("rafiq-tasbih-count")||0);
+const targetSelect=el("#target"),custom=el("#customTarget");
+function getTarget(){return targetSelect.value==="custom"?Math.max(1,Number(custom.value)||33):Number(targetSelect.value)}
+function updateTasbih(){const t=getTarget();el("#count").textContent=count;el("#targetLabel").textContent=t||"∞";const p=t?Math.min(100,count%t===0&&count>0?100:(count%t)/t*100):0;el("#progressFill").style.width=p+"%";el("#ring").style.setProperty("--progress",p+"%");el("#tasbihStatus").textContent=t&&count>0&&count%t===0?"أكملت دورة العدد المختار. يمكنك المتابعة أو التصفير.":"تم حفظ العدد على هذا الجهاز.";localStorage.setItem("rafiq-tasbih-count",String(count))}
+el("#plus").onclick=()=>{count++;updateTasbih();if(navigator.vibrate)navigator.vibrate(18)};
+el("#undo").onclick=()=>{count=Math.max(0,count-1);updateTasbih()};
+el("#reset").onclick=()=>{count=0;updateTasbih()};
+targetSelect.onchange=()=>{custom.style.display=targetSelect.value==="custom"?"block":"none";updateTasbih()};
+custom.oninput=updateTasbih;el("#tasbihText").onchange=()=>{localStorage.setItem("rafiq-tasbih-label",el("#tasbihText").value)};
+el("#tasbihText").value=localStorage.getItem("rafiq-tasbih-label")||"سبحان الله";
+updateTasbih();render();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>
