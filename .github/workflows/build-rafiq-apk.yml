@@ -35,3 +35,10 @@ jobs:
           name: rafiq-aldhikr-debug-apk
           path: rafiq-aldhikr/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish APK download release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rafiq-aldhikr-debug-${{ github.run_number }}
+          name: Rafiq Al-Dhikr Android Debug ${{ github.run_number }}
+          prerelease: true
+          files: rafiq-aldhikr/android/app/build/outputs/apk/debug/app-debug.apk
