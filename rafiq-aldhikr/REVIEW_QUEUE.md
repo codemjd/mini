@@ -21,7 +21,7 @@
 - [البخاري 6369](https://sunnah.com/bukhari:6369) و[مسلم 2706](https://sunnah.com/muslim:2706)
 - [البخاري 6324](https://sunnah.com/bukhari:6324) و[مسلم 2711](https://sunnah.com/muslim:2711)
 - [البخاري 7563](https://sunnah.com/bukhari:7563) و[مسلم 2694](https://sunnah.com/muslim:2694)
-- [البخاري 6345](https://sunnah.com/bukhari:6345) و[مسلم 2730)
+- [البخاري 6345](https://sunnah.com/bukhari:6345) و[مسلم 2730](https://sunnah.com/muslim:2730)
 
 ## حالة المشروع
 - المكتبة المنشورة في النسخة الأولية تحتوي على الأذكار الأربعة المعتمدة سابقاً فقط.
