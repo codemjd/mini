@@ -20,13 +20,14 @@ class GodotMentorEditorPlugin : public EditorPlugin {
 	Label *selection_body = nullptr;
 
 	void _update_context();
+	void _on_tree_entered();
+	void _on_tree_exiting();
 
 protected:
 	static void _bind_methods() {}
 
 public:
-	void _enter_tree() override;
-	void _exit_tree() override;
+	GodotMentorEditorPlugin();
 };
 '''
 SOURCE = r'''#include "godot_mentor_editor_plugin.h"
@@ -82,7 +83,12 @@ static const MentorNodeHelp *find_help(const String &p_class_name) {
 }
 } // namespace
 
-void GodotMentorEditorPlugin::_enter_tree() {
+GodotMentorEditorPlugin::GodotMentorEditorPlugin() {
+	connect("tree_entered", callable_mp(this, &GodotMentorEditorPlugin::_on_tree_entered));
+	connect("tree_exiting", callable_mp(this, &GodotMentorEditorPlugin::_on_tree_exiting));
+}
+
+void GodotMentorEditorPlugin::_on_tree_entered() {
 	VBoxContainer *content = memnew(VBoxContainer);
 	content->set_name("مرشد Godot");
 	content->set_layout_direction(Control::LAYOUT_DIRECTION_RTL);
@@ -126,7 +132,7 @@ void GodotMentorEditorPlugin::_enter_tree() {
 	_update_context();
 }
 
-void GodotMentorEditorPlugin::_exit_tree() {
+void GodotMentorEditorPlugin::_on_tree_exiting() {
 	if (editor_selection) {
 		const Callable callback = callable_mp(this, &GodotMentorEditorPlugin::_update_context);
 		if (editor_selection->is_connected("selection_changed", callback)) {
