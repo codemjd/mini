@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b26"><link rel="manifest" href="manifest.json">
+<title>رفيق الذكر</title>
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#172b25;--muted:#66756e;--accent:#176b52;--line:#e1e8e1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Naskh Arabic",sans-serif;line-height:1.75}
+header{background:#102b26;color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:#c7d9d1;font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+nav button,.btn{border:0;border-radius:13px;padding:10px 14px;background:#e2ebe5;color:#214b3c;font-weight:700;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--accent);color:white}
+main{padding:0 14px 28px;max-width:760px;margin:auto}.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 3px 14px #18372a08}
+h2{font-size:20px;margin:8px 0}h3{margin:0 0 8px;font-size:17px}.muted{color:var(--muted);font-size:13px}
+.dhikr{font-size:20px;line-height:2.1;margin:10px 0;text-align:center}.meta{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.counter{font-size:30px;font-weight:800;color:var(--accent);min-width:50px;text-align:center}
+.prayers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.prayer{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff}.prayer label{display:flex;align-items:center;gap:8px}
+textarea,input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%}
+.small{font-size:12px}.danger{color:#8b3c30}.empty{color:var(--muted);text-align:center;padding:22px}
+</style></head>
+<body>
+<header><h1>رفيق الذكر</h1><p>أذكار موثقة • متابعة شخصية • يعمل دون اتصال بعد أول فتح</p></header>
+<nav>
+<button class="active" data-tab="library">الأذكار</button><button data-tab="prayer">متابعة الصلاة</button><button data-tab="tasbih">عداد التسبيح</button><button data-tab="about">حول التطبيق</button>
+</nav>
+<main>
+<section id="library" class="panel active"><h2>الأذكار المعتمدة</h2><p class="muted">لا تُعرض هنا مادة قيد المراجعة. النصوص التالية هي العناصر الأربعة المعتمدة في سجل المشروع.</p><div id="adhkar"></div></section>
+<section id="prayer" class="panel"><h2>متابعة الصلوات</h2><p class="muted">سجّل ما أديته بنفسك. عدم التسجيل لا يعني أن الصلاة فائتة.</p><div class="card"><label>التاريخ <input type="date" id="day"></label><div class="prayers" id="prayers"></div><p id="prayerSummary" class="muted"></p><button class="btn" id="clearDay">مسح تسجيلات هذا اليوم</button></div></section>
+<section id="tasbih" class="panel"><h2>عداد التسبيح</h2><div class="card" style="text-align:center"><div id="count" class="counter">0</div><div class="actions" style="justify-content:center;margin:14px"><button class="btn primary" id="plus">تسبيحة +1</button><button class="btn" id="reset">تصفير</button></div><p class="muted">العداد اختياري ولا يفرض عدداً على ذكر لم يثبت له عدد.</p></div></section>
+<section id="about" class="panel"><h2>منهج التطبيق</h2><div class="card"><p>المكتبة لا تنشر حديثاً قبل التحقق من لفظه ومصدره وطرقه وأقوال النقاد فيه. وجود الحديث في الصحيحين لا يلغي واجب فحص اختلاف الروايات والعلل.</p><p>البيانات محلية على الجهاز. لا يوجد حساب أو إرسال لسجل الصلاة.</p><p class="muted">هذه نسخة أولية؛ مواقيت الصلاة والتنبيهات غير مضافة. لا يوجد أذان أو تنبيه صوتي.</p></div></section>
+</main>
+<script>
+const data=[
+{title:"سيد الاستغفار",text:"اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.",source:"صحيح البخاري 6306 — شداد بن أوس",note:"يقال صباحاً ومساءً. لا يحدد هذا اللفظ عدداً."},
+{title:"سبحان الله وبحمده",text:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",source:"صحيح مسلم 2692 — أبو هريرة",note:"مائة مرة صباحاً ومائة مساءً في الرواية المعتمدة."},
+{title:"ذكر جويرية",text:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",source:"صحيح مسلم 2726 — جويرية بنت الحارث",note:"ثلاث مرات في سياق حديث الصباح."},
+{title:"التهليل مائة مرة",text:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",source:"صحيح البخاري 3293 و6403، وصحيح مسلم 2691 — أبو هريرة",note:"مائة مرة في اليوم؛ لا يشترط الحديث وقتاً حصرياً."}
+];
+const el=(s)=>document.querySelector(s);
+function render(){el("#adhkar").innerHTML=data.map((d,i)=>'<article class="card"><h3>'+(i+1)+'. '+d.title+'</h3><div class="dhikr">'+d.text+'</div><div class="meta">'+d.source+'<br>'+d.note+'</div><div class="actions" style="margin-top:10px"><button class="btn" onclick="copyText('+i+')">نسخ الذكر</button></div></article>').join("")}
+window.copyText=(i)=>navigator.clipboard?.writeText(data[i].text).then(()=>alert("تم النسخ")).catch(()=>alert("تعذر النسخ"));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");el("#"+b.dataset.tab).classList.add("active")});
+const prayers=["الفجر","الظهر","العصر","المغرب","العشاء"];let day=el("#day");day.value=new Date().toISOString().slice(0,10);
+function key(){return "rafiq-prayers-"+day.value}function loadPrayers(){let saved=JSON.parse(localStorage.getItem(key())||"{}");el("#prayers").innerHTML=prayers.map(p=>'<div class="prayer"><label><input type="checkbox" data-p="'+p+'" '+(saved[p]?"checked":"")+'> '+p+'</label></div>').join("");el("#prayers").querySelectorAll("input").forEach(c=>c.onchange=()=>{let s=JSON.parse(localStorage.getItem(key())||"{}");s[c.dataset.p]=c.checked;localStorage.setItem(key(),JSON.stringify(s));summary()});summary()}
+function summary(){let s=JSON.parse(localStorage.getItem(key())||"{}");el("#prayerSummary").textContent="التسجيلات: "+prayers.filter(p=>s[p]).length+" من 5"}
+day.onchange=loadPrayers;el("#clearDay").onclick=()=>{localStorage.removeItem(key());loadPrayers()};loadPrayers();
+let count=0;el("#plus").onclick=()=>{count++;el("#count").textContent=count};el("#reset").onclick=()=>{count=0;el("#count").textContent=0};render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
