@@ -24,7 +24,8 @@
         "id",
         "title",
         "genre",
-        "summary"
+        "summary",
+        "template_id"
       ],
       "properties": {
         "id": {
@@ -49,6 +50,14 @@
         "age_rating_target": {
           "type": "string",
           "maxLength": 40
+        },
+        "template_id": {
+          "type": "string",
+          "enum": [
+            "platformer_2d",
+            "top_down_2d"
+          ],
+          "description": "Selects one of the explicitly supported starter gameplay templates."
         }
       }
     },
