@@ -48,6 +48,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ""
 
       - name: Install Android export dependencies for Godot 4.3
         shell: bash
