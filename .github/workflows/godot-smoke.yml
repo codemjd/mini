@@ -45,11 +45,19 @@ jobs:
       - name: Install schema validator
         run: python -m pip install -r requirements-ci.txt
 
-      - name: Validate example game specification
-        run: python scripts/validate_game_spec.py templates/game-spec.example.json
+      - name: Validate supported game specifications
+        run: |
+          python scripts/validate_game_spec.py templates/game-spec.example.json
+          python scripts/validate_game_spec.py templates/game-spec.top-down.example.json
 
-      - name: Generate an independent Godot project
+      - name: Test generator selection, metadata and safety
+        run: python -m unittest discover -s tests -v
+
+      - name: Generate independent platformer project
         run: python scripts/generate_game.py --spec templates/game-spec.example.json --output build/generated
+
+      - name: Generate independent top-down project
+        run: python scripts/generate_game.py --spec templates/game-spec.top-down.example.json --output build/generated
 
       - name: Install Godot
         uses: chickensoft-games/setup-godot@v2
@@ -65,6 +73,12 @@ jobs:
 
       - name: Run generated project
         run: godot --headless --path build/generated/crystal-runner --quit-after 2
+
+      - name: Import generated top-down project
+        run: godot --headless --editor --path build/generated/crystal-quest-topdown --quit
+
+      - name: Run generated top-down project
+        run: godot --headless --path build/generated/crystal-quest-topdown --quit-after 2
 
       - name: Import repository starter project
         run: godot --headless --editor --path . --quit
