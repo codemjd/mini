@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "game": {
+    "id": "crystal-quest-topdown",
+    "title": "Crystal Quest: Top-down",
+    "genre": "2D top-down collection adventure",
+    "summary": "A compact top-down exploration game: move through an arena, collect energy shards, and reach the exit.",
+    "age_rating_target": "Everyone",
+    "template_id": "top_down_2d"
+  },
+  "target": {
+    "dimension": "2D",
+    "platforms": [
+      "android"
+    ],
+    "orientation": "landscape",
+    "minimum_screen_width": 720,
+    "minimum_screen_height": 400
+  },
+  "design": {
+    "camera": "top_down",
+    "core_loop": [
+      "Explore a compact arena from a top-down view.",
+      "Collect all energy shards while navigating around obstacles.",
+      "Reach the exit after collecting every shard."
+    ],
+    "controls": [
+      {
+        "action": "move",
+        "input": "keyboard_arrows_or_wasd_and_touch_dpad"
+      }
+    ],
+    "scenes": [
+      {
+        "id": "arena",
+        "purpose": "Single playable top-down arena.",
+        "entry_scene": true
+      }
+    ],
+    "entities": [
+      "player",
+      "arena_walls",
+      "energy_shards",
+      "exit"
+    ],
+    "progression": [
+      "Complete the first stage to unlock the second stage."
+    ],
+    "visual_style": "Readable colorful 2D shapes with clear silhouettes and restrained effects.",
+    "audio": {
+      "music": false,
+      "sound_effects": true,
+      "notes": "Short feedback sounds only."
+    },
+    "multiplayer": false
+  },
+  "quality": {
+    "performance_target_fps": 60,
+    "maximum_initial_download_mb": 100,
+    "acceptance_criteria": [
+      "The project imports and runs without script errors.",
+      "The player moves in four directions and remains inside the arena.",
+      "Each shard is collected exactly once.",
+      "The exit completes the stage only after all shards are collected."
+    ],
+    "required_tests": [
+      "project_import",
+      "script_parse",
+      "scene_smoke",
+      "android_export",
+      "artifact_integrity"
+    ]
+  },
+  "assets": {
+    "policy": "mixed",
+    "style_notes": "Prefer original simple vector-like assets; record license and source for every third-party asset.",
+    "required_assets": [
+      "player placeholder",
+      "platform tiles",
+      "crystal collectible",
+      "hazard",
+      "exit marker"
+    ],
+    "license_records_required": true
+  },
+  "constraints": [
+    "Keep the first release to three short stages.",
+    "Do not add online accounts or network-dependent gameplay."
+  ],
+  "approval": {
+    "status": "draft"
+  }
+}
