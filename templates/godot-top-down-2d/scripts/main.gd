@@ -1,19 +1,33 @@
 extends Node2D
+
 const ARENA := Rect2(48, 48, 864, 444)
 const PLAYER_SPEED := 250.0
 const START := Vector2(120, 270)
+const ENEMY_START := Vector2(760, 110)
+const HealthComponent = preload("res://scripts/components/health_component.gd")
+const ChaseBrain = preload("res://scripts/components/chase_brain.gd")
+
 var player: CharacterBody2D
-var shards: Array[Vector2] = [Vector2(300, 130), Vector2(480, 105), Vector2(720, 160), Vector2(330, 390), Vector2(690, 390)]
+var player_health
+var enemy: CharacterBody2D
+var enemy_health
+var shards: Array[Vector2] = [
+    Vector2(300, 130), Vector2(480, 105), Vector2(720, 160),
+    Vector2(330, 390), Vector2(690, 390)
+]
 var collected := 0
 var completed := false
 var hud: Label
 var message: Label
 var touch_layer: CanvasLayer
 
+
 func _ready() -> void:
     _build_player()
+    _build_enemy()
     _build_ui()
     _update_hud()
+
 
 func _build_player() -> void:
     player = CharacterBody2D.new()
@@ -23,7 +37,45 @@ func _build_player() -> void:
     shape.radius = 15.0
     collision.shape = shape
     player.add_child(collision)
+    player_health = HealthComponent.new()
+    player_health.name = "Health"
+    player_health.maximum_health = 100
+    player.add_child(player_health)
     add_child(player)
+
+
+func _build_enemy() -> void:
+    enemy = CharacterBody2D.new()
+    enemy.position = ENEMY_START
+    var collision := CollisionShape2D.new()
+    var shape := CircleShape2D.new()
+    shape.radius = 16.0
+    collision.shape = shape
+    enemy.add_child(collision)
+    enemy_health = HealthComponent.new()
+    enemy_health.name = "Health"
+    enemy_health.maximum_health = 50
+    enemy.add_child(enemy_health)
+    add_child(enemy)
+
+    var brain = ChaseBrain.new()
+    brain.target = player
+    brain.move_speed = 92.0
+    brain.attack_range = 38.0
+    brain.attack_interval = 1.2
+    brain.attack_requested.connect(_on_enemy_attack)
+    enemy.add_child(brain)
+
+
+func _on_enemy_attack(_target: Node2D) -> void:
+    if completed:
+        return
+    player_health.apply_damage(10)
+    _update_hud()
+    if player_health.is_defeated:
+        completed = true
+        message.text = "Caught! Press UP to try again."
+
 
 func _build_ui() -> void:
     touch_layer = CanvasLayer.new()
@@ -48,6 +100,7 @@ func _build_ui() -> void:
     _make_touch_button("▲", "move_up", Vector2(80, -196), Vector2(156, -120))
     _make_touch_button("▼", "move_down", Vector2(80, -108), Vector2(156, -32))
 
+
 func _make_touch_button(caption: String, action: String, top_left: Vector2, bottom_right: Vector2) -> void:
     var button := Button.new()
     button.text = caption
@@ -66,41 +119,56 @@ func _make_touch_button(caption: String, action: String, top_left: Vector2, bott
     button.button_down.connect(func() -> void: Input.action_press(action))
     button.button_up.connect(func() -> void: Input.action_release(action))
 
+
 func _physics_process(_delta: float) -> void:
     if completed:
         if Input.is_action_just_pressed("move_up"):
             _restart()
         return
+
     var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
     player.velocity = direction * PLAYER_SPEED
     player.move_and_slide()
     player.position.x = clampf(player.position.x, ARENA.position.x + 16.0, ARENA.end.x - 16.0)
     player.position.y = clampf(player.position.y, ARENA.position.y + 16.0, ARENA.end.y - 16.0)
+
     for i in range(shards.size() - 1, -1, -1):
         if player.position.distance_to(shards[i]) < 30.0:
             shards.remove_at(i)
             collected += 1
             _update_hud()
+
     if player.position.distance_to(Vector2(850, 450)) < 34.0:
         if shards.is_empty():
             completed = true
             message.text = "Arena cleared! Press UP to play again."
         else:
             message.text = "Collect every shard first."
+
     queue_redraw()
 
+
 func _restart() -> void:
-    shards = [Vector2(300, 130), Vector2(480, 105), Vector2(720, 160), Vector2(330, 390), Vector2(690, 390)]
+    shards = [
+        Vector2(300, 130), Vector2(480, 105), Vector2(720, 160),
+        Vector2(330, 390), Vector2(690, 390)
+    ]
     collected = 0
     completed = false
     player.position = START
     player.velocity = Vector2.ZERO
+    player_health.reset()
+    enemy.position = ENEMY_START
+    enemy.velocity = Vector2.ZERO
+    enemy_health.reset()
     message.text = ""
     _update_hud()
     queue_redraw()
 
+
 func _update_hud() -> void:
-    hud.text = "SHARDS: %d / 5" % collected
+    hud.text = "SHARDS: %d / 5    HP: %d" % [collected, player_health.current_health]
+
 
 func _draw() -> void:
     draw_rect(Rect2(Vector2.ZERO, Vector2(960, 540)), Color("#14283a"))
@@ -114,7 +182,13 @@ func _draw() -> void:
         draw_rect(obstacle, Color("#526779"))
         draw_rect(obstacle, Color("#8296a6"), false, 3.0)
     for shard in shards:
-        draw_colored_polygon(PackedVector2Array([shard + Vector2(0, -13), shard + Vector2(11, 0), shard + Vector2(0, 13), shard + Vector2(-11, 0)]), Color("#ffd45e"))
+        draw_colored_polygon(
+            PackedVector2Array([
+                shard + Vector2(0, -13), shard + Vector2(11, 0),
+                shard + Vector2(0, 13), shard + Vector2(-11, 0)
+            ]),
+            Color("#ffd45e")
+        )
         draw_circle(shard, 4.0, Color("#fff1a8"))
     draw_circle(Vector2(850, 450), 22.0, Color("#3dca9a") if shards.is_empty() else Color("#54796e"))
     draw_circle(Vector2(850, 450), 12.0, Color("#b5ffe0") if shards.is_empty() else Color("#a2b8aa"))
@@ -122,3 +196,7 @@ func _draw() -> void:
         draw_circle(player.position, 16.0, Color("#62c7ef"))
         draw_circle(player.position + Vector2(-5, -4), 3.0, Color("#17314a"))
         draw_circle(player.position + Vector2(5, -4), 3.0, Color("#17314a"))
+    if is_instance_valid(enemy):
+        draw_circle(enemy.position, 17.0, Color("#ef6b6b"))
+        draw_circle(enemy.position + Vector2(-5, -4), 3.0, Color("#401f2b"))
+        draw_circle(enemy.position + Vector2(5, -4), 3.0, Color("#401f2b"))
