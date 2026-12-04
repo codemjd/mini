@@ -6,6 +6,7 @@ const START := Vector2(120, 270)
 const ENEMY_START := Vector2(760, 110)
 const HealthComponent = preload("res://scripts/components/health_component.gd")
 const ChaseBrain = preload("res://scripts/components/chase_brain.gd")
+const Projectile = preload("res://scripts/components/projectile.gd")
 
 var player: CharacterBody2D
 var player_health
@@ -56,15 +57,37 @@ func _build_enemy() -> void:
     enemy_health.name = "Health"
     enemy_health.maximum_health = 50
     enemy.add_child(enemy_health)
+    enemy_health.defeated.connect(_on_enemy_defeated)
     add_child(enemy)
 
-    var brain = ChaseBrain.new()
+    var brain: GFChaseBrain = ChaseBrain.new()
+    brain.name = "ChaseBrain"
     brain.target = player
     brain.move_speed = 92.0
     brain.attack_range = 38.0
     brain.attack_interval = 1.2
     brain.attack_requested.connect(_on_enemy_attack)
     enemy.add_child(brain)
+
+
+func _on_enemy_defeated() -> void:
+    enemy.hide()
+    enemy.collision_layer = 0
+    enemy.collision_mask = 0
+    var brain = enemy.get_node_or_null("ChaseBrain")
+    if brain != null:
+        brain.process_mode = Node.PROCESS_MODE_DISABLED
+    message.text = "Enemy defeated! Collect the shards."
+
+
+func _fire_at_enemy() -> void:
+    if enemy_health.is_defeated:
+        return
+    var projectile: GFProjectile = Projectile.new()
+    projectile.speed = 520.0
+    projectile.damage = 20
+    projectile.launch(player.global_position, enemy.global_position - player.global_position, player)
+    add_child(projectile)
 
 
 func _on_enemy_attack(_target: Node2D) -> void:
@@ -99,6 +122,7 @@ func _build_ui() -> void:
     _make_touch_button("▶", "move_right", Vector2(136, -112), Vector2(212, -24))
     _make_touch_button("▲", "move_up", Vector2(80, -196), Vector2(156, -120))
     _make_touch_button("▼", "move_down", Vector2(80, -108), Vector2(156, -32))
+    _make_touch_button("FIRE", "attack", Vector2(230, -112), Vector2(340, -24))
 
 
 func _make_touch_button(caption: String, action: String, top_left: Vector2, bottom_right: Vector2) -> void:
@@ -131,6 +155,8 @@ func _physics_process(_delta: float) -> void:
     player.move_and_slide()
     player.position.x = clampf(player.position.x, ARENA.position.x + 16.0, ARENA.end.x - 16.0)
     player.position.y = clampf(player.position.y, ARENA.position.y + 16.0, ARENA.end.y - 16.0)
+    if Input.is_action_just_pressed("attack"):
+        _fire_at_enemy()
 
     for i in range(shards.size() - 1, -1, -1):
         if player.position.distance_to(shards[i]) < 30.0:
@@ -161,13 +187,20 @@ func _restart() -> void:
     enemy.position = ENEMY_START
     enemy.velocity = Vector2.ZERO
     enemy_health.reset()
+    enemy.show()
+    enemy.collision_layer = 1
+    enemy.collision_mask = 1
+    var brain = enemy.get_node_or_null("ChaseBrain")
+    if brain != null:
+        brain.process_mode = Node.PROCESS_MODE_INHERIT
     message.text = ""
     _update_hud()
     queue_redraw()
 
 
 func _update_hud() -> void:
-    hud.text = "SHARDS: %d / 5    HP: %d" % [collected, player_health.current_health]
+    var enemy_state := "DEFEATED" if enemy_health.is_defeated else "ACTIVE"
+    hud.text = "SHARDS: %d / 5    HP: %d    ENEMY: %s" % [collected, player_health.current_health, enemy_state]
 
 
 func _draw() -> void:
