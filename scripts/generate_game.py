@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Create an isolated Godot 2D starter project from a validated game spec."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--spec", default="templates/game-spec.example.json")
+    parser.add_argument("--template", default="templates/godot-2d")
+    parser.add_argument("--output", default="build/generated")
+    args = parser.parse_args()
+
+    spec_path = (ROOT / args.spec).resolve()
+    template_path = (ROOT / args.template).resolve()
+    output_root = (ROOT / args.output).resolve()
+
+    try:
+        schema = json.loads((ROOT / "schemas/game-spec.schema.json").read_text(encoding="utf-8"))
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+        Draft202012Validator(schema).validate(spec)
+    except Exception as exc:
+        print(f"Cannot generate project: specification validation failed: {exc}", file=sys.stderr)
+        return 2
+
+    game = spec["game"]
+    game_id = game["id"]
+    title = game["title"]
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", game_id):
+        print("Invalid game id.", file=sys.stderr)
+        return 2
+    if not template_path.is_dir():
+        print(f"Template directory not found: {template_path}", file=sys.stderr)
+        return 2
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    destination = output_root / game_id
+    if destination.exists():
+        print(f"Refusing to overwrite existing project: {destination}", file=sys.stderr)
+        return 3
+
+    shutil.copytree(template_path, destination)
+    project_file = destination / "project.godot"
+    project_text = project_file.read_text(encoding="utf-8")
+    project_text, replacements = re.subn(
+        r'^config/name=.*$',
+        "config/name=" + json.dumps(title, ensure_ascii=False),
+        project_text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if replacements != 1:
+        shutil.rmtree(destination)
+        print("Template project.godot is missing config/name.", file=sys.stderr)
+        return 4
+    project_file.write_text(project_text, encoding="utf-8")
+
+    metadata_dir = destination / "gameforge"
+    metadata_dir.mkdir()
+    (metadata_dir / "game_spec.json").write_text(
+        json.dumps(spec, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    platforms = ", ".join(spec["target"]["platforms"])
+    (destination / "README.md").write_text(
+        f"# {title}\n\n{game['summary']}\n\n"
+        f"- Game ID: `{game_id}`\n"
+        f"- Dimension: {spec['target']['dimension']}\n"
+        f"- Target platforms: {platforms}\n\n"
+        "This project was generated from a validated GameForge AI specification. "
+        "The current reusable template supplies a generic 2D platformer foundation; "
+        "it does not yet synthesize arbitrary mechanics from the specification.\n",
+        encoding="utf-8",
+    )
+    print(f"Generated independent Godot project: {destination}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
