@@ -37,8 +37,8 @@
 **اختبار القالبين ومكونات الصحة والمطاردة والمقذوفات على Godot 4.7.2:** [GitHub Actions run #47318934280](https://github.com/codemjd/mini/actions/runs/47318934280).
 
 ## تنزيل APK
-[APK نموذج Crystal Trail](https://github.com/codemjd/mini/actions/runs/47316065977).
-من صفحة التشغيل افتح **Artifacts** ثم نزّل `gameforge-starter-android-arm64-debug`. هذا APK تجريبي للتصحيح، وليس نسخة نهائية. صلاحية artifact تنتهي في 18 ديسمبر 2026.
+[APK نموذج Crystal Trail على Godot 4.7.2](https://github.com/codemjd/mini/actions/runs/47318741531).
+من صفحة التشغيل افتح **Artifacts** ثم نزّل `gameforge-starter-android-arm64-debug`. هذا APK تجريبي للتصحيح، وليس نسخة نهائية. حجم artifact نحو 28 MB، وتنتهي صلاحيته في 18 ديسمبر 2026.
 
 الفحص البنيوي ونجاح التصدير لا يثبتان التثبيت أو الأداء على كل هاتف؛ يلزم اختبار جهاز فعلي.
 
