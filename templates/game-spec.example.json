@@ -5,7 +5,8 @@
     "title": "Crystal Runner",
     "genre": "2D action platformer",
     "summary": "A compact single-player platform game focused on precise movement, collectible crystals, and short replayable stages.",
-    "age_rating_target": "Everyone"
+    "age_rating_target": "Everyone",
+    "template_id": "platformer_2d"
   },
   "target": {
     "dimension": "2D",
