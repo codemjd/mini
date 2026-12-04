@@ -90,5 +90,8 @@ jobs:
       - name: Run reusable enemy chase brain tests
         run: godot --headless --path . --script res://tests/godot/chase_brain_test.gd
 
+      - name: Run reusable projectile tests
+        run: godot --headless --path . --script res://tests/godot/projectile_test.gd
+
       - name: Run repository starter project
         run: godot --headless --path . --quit-after 2
