@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codemjd/mini/blob/main/schemas/game-spec.schema.json",
+  "title": "GameForge AI Game Specification",
+  "description": "Machine-readable, reviewable specification for a single Godot 2D or constrained 2.5D game.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "game",
+    "target",
+    "design",
+    "quality"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "genre",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "genre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "age_rating_target": {
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimension",
+        "platforms",
+        "orientation"
+      ],
+      "properties": {
+        "dimension": {
+          "enum": [
+            "2D",
+            "2.5D-limited"
+          ]
+        },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "android",
+              "windows",
+              "linux",
+              "web"
+            ]
+          }
+        },
+        "orientation": {
+          "enum": [
+            "portrait",
+            "landscape",
+            "any"
+          ]
+        },
+        "minimum_screen_width": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 7680
+        },
+        "minimum_screen_height": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 7680
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera",
+        "core_loop",
+        "controls",
+        "scenes"
+      ],
+      "properties": {
+        "camera": {
+          "enum": [
+            "top_down",
+            "side_view",
+            "isometric_2d",
+            "fixed",
+            "custom"
+          ]
+        },
+        "core_loop": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          }
+        },
+        "controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "input"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "purpose"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_-]+$"
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entry_scene": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "progression": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "visual_style": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "audio": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "music": {
+              "type": "boolean",
+              "default": false
+            },
+            "sound_effects": {
+              "type": "boolean",
+              "default": true
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        },
+        "multiplayer": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "performance_target_fps",
+        "acceptance_criteria"
+      ],
+      "properties": {
+        "performance_target_fps": {
+          "type": "integer",
+          "enum": [
+            30,
+            60,
+            90,
+            120
+          ]
+        },
+        "maximum_initial_download_mb": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required_tests": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "project_import",
+              "script_parse",
+              "scene_smoke",
+              "unit",
+              "android_export",
+              "artifact_integrity",
+              "device_install"
+            ]
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "enum": [
+            "original",
+            "open_license",
+            "mixed"
+          ]
+        },
+        "style_notes": {
+          "type": "string"
+        },
+        "required_assets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "license_records_required": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "draft",
+            "awaiting_review",
+            "approved",
+            "rejected"
+          ]
+        },
+        "approved_revision": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
