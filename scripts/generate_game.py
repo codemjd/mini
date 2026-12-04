@@ -40,6 +40,9 @@ def main() -> int:
     if destination.exists():
         print(f"Refusing to overwrite existing project: {destination}", file=sys.stderr); return 3
     shutil.copytree(template_path, destination)
+    shared_components = ROOT / "scripts" / "components"
+    if shared_components.is_dir():
+        shutil.copytree(shared_components, destination / "scripts" / "components", dirs_exist_ok=True)
     project_file = destination / "project.godot"
     project_text, replacements = re.subn(r'^config/name=.*$', "config/name=" + json.dumps(title, ensure_ascii=False),
         project_file.read_text(encoding="utf-8"), count=1, flags=re.MULTILINE)
