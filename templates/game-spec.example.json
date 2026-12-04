@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "game": {
+    "id": "crystal-runner",
+    "title": "Crystal Runner",
+    "genre": "2D action platformer",
+    "summary": "A compact single-player platform game focused on precise movement, collectible crystals, and short replayable stages.",
+    "age_rating_target": "Everyone"
+  },
+  "target": {
+    "dimension": "2D",
+    "platforms": [
+      "android"
+    ],
+    "orientation": "landscape",
+    "minimum_screen_width": 720,
+    "minimum_screen_height": 400
+  },
+  "design": {
+    "camera": "side_view",
+    "core_loop": [
+      "Traverse a short stage while avoiding hazards.",
+      "Collect crystals and reach the exit.",
+      "Use the stage result to unlock the next challenge."
+    ],
+    "controls": [
+      {
+        "action": "move",
+        "input": "virtual_left_right"
+      },
+      {
+        "action": "jump",
+        "input": "virtual_button"
+      }
+    ],
+    "scenes": [
+      {
+        "id": "main_menu",
+        "purpose": "Start the game and open settings.",
+        "entry_scene": true
+      },
+      {
+        "id": "level_01",
+        "purpose": "First playable stage."
+      },
+      {
+        "id": "results",
+        "purpose": "Show completion and collected crystals."
+      }
+    ],
+    "entities": [
+      "player",
+      "platforms",
+      "crystals",
+      "hazards",
+      "exit"
+    ],
+    "progression": [
+      "Complete the first stage to unlock the second stage."
+    ],
+    "visual_style": "Readable colorful 2D shapes with clear silhouettes and restrained effects.",
+    "audio": {
+      "music": false,
+      "sound_effects": true,
+      "notes": "Short feedback sounds only."
+    },
+    "multiplayer": false
+  },
+  "quality": {
+    "performance_target_fps": 60,
+    "maximum_initial_download_mb": 100,
+    "acceptance_criteria": [
+      "The main menu opens without script errors.",
+      "The player can move and jump using touch controls.",
+      "Collecting a crystal updates the stage counter exactly once.",
+      "Reaching the exit opens the results scene.",
+      "The Android debug APK exports and passes archive integrity validation."
+    ],
+    "required_tests": [
+      "project_import",
+      "script_parse",
+      "scene_smoke",
+      "android_export",
+      "artifact_integrity"
+    ]
+  },
+  "assets": {
+    "policy": "mixed",
+    "style_notes": "Prefer original simple vector-like assets; record license and source for every third-party asset.",
+    "required_assets": [
+      "player placeholder",
+      "platform tiles",
+      "crystal collectible",
+      "hazard",
+      "exit marker"
+    ],
+    "license_records_required": true
+  },
+  "constraints": [
+    "Keep the first release to three short stages.",
+    "Do not add online accounts or network-dependent gameplay."
+  ],
+  "approval": {
+    "status": "draft"
+  }
+}
