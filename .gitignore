@@ -1,0 +1,10 @@
+.godot/
+.import/
+.export/
+build/
+dist/
+*.tmp
+*.log
+.env
+.env.*
+!.env.example
