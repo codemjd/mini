@@ -25,7 +25,7 @@
 **اختبار توليد المشروع وتشغيله:** [GitHub Actions run #47316090319](https://github.com/codemjd/mini/actions/runs/47316090319).
 
 ## تنزيل APK
-[APK نموذج Crystal Trail](https://github.com/codemjd/mini/actions/runs/47315829166).
+[APK نموذج Crystal Trail](https://github.com/codemjd/mini/actions/runs/47316065977).
 من صفحة التشغيل افتح **Artifacts** ثم نزّل `gameforge-starter-android-arm64-debug`. هذا APK تجريبي للتصحيح، وليس نسخة نهائية. صلاحية artifact تنتهي في 18 ديسمبر 2026.
 
 الفحص البنيوي ونجاح التصدير لا يثبتان التثبيت أو الأداء على كل هاتف؛ يلزم اختبار جهاز فعلي.
