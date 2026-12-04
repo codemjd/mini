@@ -28,9 +28,9 @@ permissions:
 
 jobs:
   godot-smoke:
-    name: Validate specs, import and run Godot
+    name: Validate spec, generate project and run Godot
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,6 +48,9 @@ jobs:
       - name: Validate example game specification
         run: python scripts/validate_game_spec.py templates/game-spec.example.json
 
+      - name: Generate an independent Godot project
+        run: python scripts/generate_game.py --spec templates/game-spec.example.json --output build/generated
+
       - name: Install Godot
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -57,8 +60,14 @@ jobs:
       - name: Show engine version
         run: godot --version
 
-      - name: Import project resources
+      - name: Import generated project
+        run: godot --headless --editor --path build/generated/crystal-runner --quit
+
+      - name: Run generated project
+        run: godot --headless --path build/generated/crystal-runner --quit-after 2
+
+      - name: Import repository starter project
         run: godot --headless --editor --path . --quit
 
-      - name: Run starter project
+      - name: Run repository starter project
         run: godot --headless --path . --quit-after 2
