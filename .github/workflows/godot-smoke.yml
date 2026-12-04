@@ -84,5 +84,8 @@ jobs:
       - name: Import repository starter project
         run: godot --headless --editor --path . --quit
 
+      - name: Run reusable health component tests
+        run: godot --headless --path . --script res://tests/godot/health_component_test.gd
+
       - name: Run repository starter project
         run: godot --headless --path . --quit-after 2
