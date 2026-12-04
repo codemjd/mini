@@ -94,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/gameforge-starter-debug.apk
+          godot --headless --verbose --path . --export-debug "Android" build/gameforge-starter-debug.apk
           test -s build/gameforge-starter-debug.apk
           unzip -t build/gameforge-starter-debug.apk
           ls -lh build/gameforge-starter-debug.apk
