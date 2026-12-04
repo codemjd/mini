@@ -23,6 +23,8 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 project = output / game_id
                 self.assertTrue((project / "project.godot").is_file())
+                self.assertTrue((project / "scripts" / "components" / "health_component.gd").is_file())
+                self.assertTrue((project / "scripts" / "components" / "chase_brain.gd").is_file())
                 saved = json.loads((project / "gameforge" / "game_spec.json").read_text())
                 self.assertEqual(saved["game"]["template_id"], template_id)
                 self.assertIn('config/name="' + saved["game"]["title"] + '"', (project / "project.godot").read_text())
