@@ -1,17 +1,17 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "استراتيجية 1936",
   "short_name": "استراتيجية 1936",
   "description": "لعبة استراتيجية تاريخية — نسخة تطويرية",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#111a1f",
   "theme_color": "#111a1f",
   "icons": [{
-    "src": "/app-icon.svg",
+    "src": "./app-icon.svg",
     "sizes": "any",
     "type": "image/svg+xml",
     "purpose": "any maskable"
