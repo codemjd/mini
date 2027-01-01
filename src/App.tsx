@@ -229,9 +229,11 @@ function App() {
     );
   }
 
+  const client = supabase;
+
   async function signOut() {
     setAuthError("");
-    const { error } = await supabase.auth.signOut();
+    const { error } = await client.auth.signOut();
     if (error) setAuthError(error.message);
   }
 
@@ -263,7 +265,7 @@ function App() {
         <article className="metric-card"><span>حفظ الحملة</span><strong>متصل بالقاعدة</strong><small>تحديث ذري مع سجل أحداث</small></article>
         <article className="metric-card"><span>بيانات الخريطة</span><strong>قيد التحقق</strong><small>لا حدود تاريخية معتمدة بعد</small></article>
       </div>
-      <CampaignDashboard client={supabase} />
+      <CampaignDashboard client={client} />
       <footer className="app-footer">
         <span>استراتيجية 1936 · واجهة تطويرية</span>
         <span>لا توجد محاكاة نشطة حتى اعتماد البيانات</span>
