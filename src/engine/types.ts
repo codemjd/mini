@@ -19,8 +19,8 @@ export type BudgetCategory = (typeof BUDGET_CATEGORIES)[number];
 export interface BudgetLine {
   id: string;
   category: BudgetCategory;
-  /** Integer minor currency units (for example, cents or the currency's smallest unit). */
-  amountMinorUnits: number;
+  /** Integer accounting units in this country's currency (for example, old pence). */
+  amountUnits: number;
 }
 
 export interface MonthlyBudget {
@@ -31,14 +31,16 @@ export interface MonthlyBudget {
 export interface CountryState {
   id: CountryId;
   name: string;
-  /** Major currency units, stored to at most two decimal places. */
-  treasury: number;
-  /** ISO-style three-letter currency identifier. Historical rates are a separate subsystem. */
+  /** Integer accounting units; no decimal or 100-subunit assumption is made. */
+  treasuryUnits: number;
+  /** Three-letter currency identifier. Historical rates are a separate subsystem. */
   currency: string;
+  /** Accounting units per major unit: e.g. 240 old pence per pre-decimal pound. */
+  currencyUnitsPerMajorUnit: number;
   /** Legacy aggregate inputs; retained only for old scenario data without monthlyBudget. */
-  monthlyIncome?: number;
-  monthlyExpenses?: number;
-  /** Preferred itemized accounting plan. When present it replaces the legacy aggregates. */
+  monthlyIncomeUnits?: number;
+  monthlyExpensesUnits?: number;
+  /** Preferred itemized accounting plan. When present it replaces legacy aggregates. */
   monthlyBudget?: MonthlyBudget;
   stability: number; // 0..100
   manpower: number;
