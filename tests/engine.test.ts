@@ -52,10 +52,12 @@ describe("monthly simulation", () => {
       ...initial,
       countries: {
         test: {
-          ...initial.countries.test!,
+          id: "test",
+          name: "Test Republic",
+          currency: "TST",
           treasury: 100,
-          monthlyIncome: undefined,
-          monthlyExpenses: undefined,
+          stability: 70,
+          manpower: 10,
           monthlyBudget: {
             revenueLines: [
               { id: "trade", category: "trade", amountMinorUnits: 500 },
