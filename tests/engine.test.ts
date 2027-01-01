@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { advanceMonth, IdempotentEventStore, nextMonth, validateWorld, type WorldState } from "../src/engine";
 
 const initial: WorldState = {
-  schemaVersion:1, scenario:"europe-1936", date:"1936-01-01", tick:0, seed:1936,
-  countries:{
-    test:{id:"test",name:"Test Republic",treasury:100,monthlyIncome:25,monthlyExpenses:20,stability:70,manpower:10}
-  }
+  schemaVersion: 1, scenario: "europe-1936", date: "1936-01-01", tick: 0, seed: 1936,
+  countries: {
+    test: {
+      id: "test", name: "Test Republic", currency: "TST",
+      treasury: 100, monthlyIncome: 25, monthlyExpenses: 20,
+      stability: 70, manpower: 10,
+    },
+  },
 };
 
 describe("calendar", () => {
@@ -19,22 +23,73 @@ describe("world validation", () => {
   it("accepts a valid initial world", () => expect(validateWorld(initial)).toEqual([]));
   it("rejects invalid stability", () => {
     const bad = structuredClone(initial); bad.countries.test!.stability = 120;
-    expect(validateWorld(bad).some(x => x.includes("stability"))).toBe(true);
+    expect(validateWorld(bad).some((error) => error.includes("stability"))).toBe(true);
+  });
+  it("rejects money with more than two decimal places", () => {
+    const bad = structuredClone(initial); bad.countries.test!.treasury = 1.001;
+    expect(validateWorld(bad).some((error) => error.includes("two decimal places"))).toBe(true);
   });
 });
 
 describe("monthly simulation", () => {
-  it("settles treasury deterministically and advances one tick", () => {
+  it("settles the legacy aggregate budget without floating-point drift", () => {
     const result = advanceMonth(initial);
     expect(result.state.date).toBe("1936-02-01");
     expect(result.state.tick).toBe(1);
     expect(result.state.countries.test!.treasury).toBe(105);
     expect(result.events).toHaveLength(2);
+    expect(result.events[1]!.payload).toMatchObject({
+      currency: "TST",
+      revenueMinorUnits: 2500,
+      expenseMinorUnits: 2000,
+      netMinorUnits: 500,
+      closingTreasuryMinorUnits: 10500,
+    });
   });
-  it("does not mutate the input", () => {
-    advanceMonth(initial);
-    expect(initial.date).toBe("1936-01-01");
-    expect(initial.countries.test!.treasury).toBe(100);
+
+  it("settles itemized budget lines and ignores legacy aggregates", () => {
+    const itemized: WorldState = {
+      ...initial,
+      countries: {
+        test: {
+          ...initial.countries.test!,
+          treasury: 100,
+          monthlyIncome: undefined,
+          monthlyExpenses: undefined,
+          monthlyBudget: {
+            revenueLines: [
+              { id: "trade", category: "trade", amountMinorUnits: 500 },
+              { id: "tax", category: "taxation", amountMinorUnits: 2000 },
+            ],
+            expenseLines: [
+              { id: "military", category: "military", amountMinorUnits: 700 },
+              { id: "administration", category: "administration", amountMinorUnits: 1500 },
+            ],
+          },
+        },
+      },
+    };
+    const result = advanceMonth(itemized);
+    expect(result.state.countries.test!.treasury).toBe(103);
+    expect(result.events[1]!.payload).toMatchObject({
+      revenueMinorUnits: 2500,
+      expenseMinorUnits: 2200,
+      netMinorUnits: 300,
+      closingTreasuryMinorUnits: 10300,
+    });
+  });
+
+  it("settles a deficit without mutating the input", () => {
+    const deficit: WorldState = {
+      ...initial,
+      countries: {
+        test: { ...initial.countries.test!, monthlyIncome: 10, monthlyExpenses: 25 },
+      },
+    };
+    const result = advanceMonth(deficit);
+    expect(result.state.countries.test!.treasury).toBe(85);
+    expect(deficit.date).toBe("1936-01-01");
+    expect(deficit.countries.test!.treasury).toBe(100);
   });
 });
 
@@ -50,6 +105,6 @@ describe("idempotent event store", () => {
     const store = new IdempotentEventStore();
     const event = advanceMonth(initial).events[0]!;
     store.append([event]);
-    expect(() => store.append([{...event,payload:{to:"corrupted"}}])).toThrow(/Idempotency conflict/);
+    expect(() => store.append([{ ...event, payload: { to: "corrupted" } }])).toThrow(/Idempotency conflict/);
   });
 });
