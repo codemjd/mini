@@ -1,4 +1,4 @@
-import { toMinorUnits, validateMonthlyBudget } from "./economy";
+import { validateMonthlyBudget } from "./economy";
 import type { WorldState } from "./types";
 
 export function validateWorld(state: WorldState): string[] {
@@ -21,27 +21,22 @@ export function validateWorld(state: WorldState): string[] {
     if (country.id !== id) errors.push(`Country key/id mismatch: ${id}`);
     if (!country.name.trim()) errors.push(`Country ${id} has empty name`);
     if (!/^[A-Z]{3}$/.test(country.currency)) errors.push(`Country ${id} currency must be a three-letter uppercase code`);
-
-    try {
-      toMinorUnits(country.treasury, `Country ${id} treasury`);
-    } catch (error) {
-      errors.push(error instanceof Error ? error.message : `Country ${id} has invalid treasury`);
+    if (!Number.isSafeInteger(country.currencyUnitsPerMajorUnit) || country.currencyUnitsPerMajorUnit < 1) {
+      errors.push(`Country ${id} currencyUnitsPerMajorUnit must be a positive safe integer`);
+    }
+    if (!Number.isSafeInteger(country.treasuryUnits)) {
+      errors.push(`Country ${id} treasuryUnits must be a safe integer`);
     }
 
     if (country.monthlyBudget) {
       errors.push(...validateMonthlyBudget(country.monthlyBudget).map((error) => `Country ${id} budget: ${error}`));
     } else {
-      for (const field of ["monthlyIncome", "monthlyExpenses"] as const) {
+      for (const field of ["monthlyIncomeUnits", "monthlyExpensesUnits"] as const) {
         const amount = country[field];
         if (typeof amount !== "number") {
           errors.push(`Country ${id} is missing legacy ${field} or an itemized monthlyBudget`);
-          continue;
-        }
-        try {
-          toMinorUnits(amount, `Country ${id} ${field}`);
-          if (amount < 0) errors.push(`Country ${id} ${field} cannot be negative`);
-        } catch (error) {
-          errors.push(error instanceof Error ? error.message : `Country ${id} has invalid ${field}`);
+        } else if (!Number.isSafeInteger(amount) || amount < 0) {
+          errors.push(`Country ${id} ${field} must be a non-negative safe integer`);
         }
       }
     }
