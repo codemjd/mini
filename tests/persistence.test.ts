@@ -7,7 +7,7 @@ import {
 } from "../src/persistence/supabaseCampaignStore";
 
 const initial: WorldState = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   scenario: "europe-1936",
   date: "1936-01-01",
   tick: 0,
@@ -28,7 +28,7 @@ const initial: WorldState = {
 };
 
 function makeClient(response: RpcResult = {
-  data: { ok: true, idempotent: false, tick: 1, date: "1936-02-01", event_count: 2 },
+  data: { ok: true, idempotent: false, tick: 1, date: "1936-02-01", event_count: 2, state_version: 2 }, 
   error: null,
 }): CampaignRpcClient {
   return { rpc: vi.fn(async () => response) };
@@ -58,11 +58,13 @@ describe("Supabase campaign persistence adapter", () => {
       tick: 1,
       date: "1936-02-01",
       eventCount: 2,
+      stateVersion: 2,
     });
     expect(client.rpc).toHaveBeenCalledWith(
       "commit_campaign_tick",
       expect.objectContaining({
         p_expected_tick: 0,
+        p_snapshot: expect.objectContaining({ schemaVersion: 2 }),
         p_next_date: "1936-02-01",
         p_commit_key: "campaign-1:tick-1",
         p_events: expect.arrayContaining([
