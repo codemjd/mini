@@ -1,3 +1,4 @@
+import { toMinorUnits, validateMonthlyBudget } from "./economy";
 import type { WorldState } from "./types";
 
 export function validateWorld(state: WorldState): string[] {
@@ -15,14 +16,40 @@ export function validateWorld(state: WorldState): string[] {
   }
   if (!Number.isInteger(state.tick) || state.tick < 0) errors.push("tick must be a non-negative integer");
   if (!Number.isInteger(state.seed)) errors.push("seed must be an integer");
-  for (const [id, c] of Object.entries(state.countries)) {
-    if (c.id !== id) errors.push(`Country key/id mismatch: ${id}`);
-    if (!c.name.trim()) errors.push(`Country ${id} has empty name`);
-    for (const field of ["treasury","monthlyIncome","monthlyExpenses","stability","manpower"] as const) {
-      if (!Number.isFinite(c[field])) errors.push(`Country ${id} has invalid ${field}`);
+
+  for (const [id, country] of Object.entries(state.countries)) {
+    if (country.id !== id) errors.push(`Country key/id mismatch: ${id}`);
+    if (!country.name.trim()) errors.push(`Country ${id} has empty name`);
+    if (!/^[A-Z]{3}$/.test(country.currency)) errors.push(`Country ${id} currency must be a three-letter uppercase code`);
+
+    try {
+      toMinorUnits(country.treasury, `Country ${id} treasury`);
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : `Country ${id} has invalid treasury`);
     }
-    if (c.stability < 0 || c.stability > 100) errors.push(`Country ${id} stability outside 0..100`);
-    if (c.manpower < 0) errors.push(`Country ${id} manpower cannot be negative`);
+
+    if (country.monthlyBudget) {
+      errors.push(...validateMonthlyBudget(country.monthlyBudget).map((error) => `Country ${id} budget: ${error}`));
+    } else {
+      for (const field of ["monthlyIncome", "monthlyExpenses"] as const) {
+        const amount = country[field];
+        if (typeof amount !== "number") {
+          errors.push(`Country ${id} is missing legacy ${field} or an itemized monthlyBudget`);
+          continue;
+        }
+        try {
+          toMinorUnits(amount, `Country ${id} ${field}`);
+          if (amount < 0) errors.push(`Country ${id} ${field} cannot be negative`);
+        } catch (error) {
+          errors.push(error instanceof Error ? error.message : `Country ${id} has invalid ${field}`);
+        }
+      }
+    }
+
+    if (!Number.isFinite(country.stability)) errors.push(`Country ${id} has invalid stability`);
+    if (!Number.isFinite(country.manpower)) errors.push(`Country ${id} has invalid manpower`);
+    if (country.stability < 0 || country.stability > 100) errors.push(`Country ${id} stability outside 0..100`);
+    if (country.manpower < 0) errors.push(`Country ${id} manpower cannot be negative`);
   }
   return errors;
 }
