@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { advanceMonth, type WorldState } from "../src/engine";
 import {
-  CampaignPersistenceError,
   commitCampaignTick,
   type CampaignRpcClient,
 } from "../src/persistence/supabaseCampaignStore";
@@ -32,17 +31,22 @@ function makeClient(response = {
   return { rpc: vi.fn(async () => response) };
 }
 
+const inputBase = {
+  campaignId: "00000000-0000-4000-8000-000000000001",
+  expectedTick: 0,
+  expectedDate: initial.date,
+  commitKey: "campaign-1:tick-1",
+  checksum: "sha256:test-checksum",
+};
+
 describe("Supabase campaign persistence adapter", () => {
   it("sends a complete tick to the atomic database RPC", async () => {
     const client = makeClient();
     const advanced = advanceMonth(initial);
     const result = await commitCampaignTick(client, {
-      campaignId: "00000000-0000-4000-8000-000000000001",
-      expectedTick: 0,
-      commitKey: "campaign-1:tick-1",
+      ...inputBase,
       events: advanced.events,
       snapshot: advanced.state,
-      checksum: "sha256:test-checksum",
     });
 
     expect(result).toEqual({
@@ -67,12 +71,9 @@ describe("Supabase campaign persistence adapter", () => {
     const advanced = advanceMonth(initial);
 
     await expect(commitCampaignTick(client, {
-      campaignId: "campaign-1",
-      expectedTick: 0,
-      commitKey: "campaign-1:tick-1",
+      ...inputBase,
       events: advanced.events,
       snapshot: { ...advanced.state, tick: 2 },
-      checksum: "sha256:test-checksum",
     })).rejects.toThrow(/snapshot tick/);
 
     expect(client.rpc).not.toHaveBeenCalled();
@@ -84,13 +85,24 @@ describe("Supabase campaign persistence adapter", () => {
     const duplicateEvents = [advanced.events[0]!, advanced.events[0]!];
 
     await expect(commitCampaignTick(client, {
-      campaignId: "campaign-1",
-      expectedTick: 0,
-      commitKey: "campaign-1:tick-1",
+      ...inputBase,
       events: duplicateEvents,
       snapshot: advanced.state,
-      checksum: "sha256:test-checksum",
     })).rejects.toThrow(/unique/);
+
+    expect(client.rpc).not.toHaveBeenCalled();
+  });
+
+  it("rejects a snapshot that skips or repeats a calendar month", async () => {
+    const client = makeClient();
+    const advanced = advanceMonth(initial);
+
+    await expect(commitCampaignTick(client, {
+      ...inputBase,
+      expectedDate: "1936-02-01",
+      events: advanced.events,
+      snapshot: advanced.state,
+    })).rejects.toThrow(/next campaign month/);
 
     expect(client.rpc).not.toHaveBeenCalled();
   });
@@ -103,12 +115,9 @@ describe("Supabase campaign persistence adapter", () => {
     const advanced = advanceMonth(initial);
 
     await expect(commitCampaignTick(client, {
-      campaignId: "campaign-1",
-      expectedTick: 0,
-      commitKey: "campaign-1:tick-1",
+      ...inputBase,
       events: advanced.events,
       snapshot: advanced.state,
-      checksum: "sha256:test-checksum",
     })).rejects.toMatchObject({
       name: "CampaignPersistenceError",
       code: "40001",
