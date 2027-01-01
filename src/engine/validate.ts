@@ -4,7 +4,15 @@ export function validateWorld(state: WorldState): string[] {
   const errors: string[] = [];
   if (state.schemaVersion !== 1) errors.push("Unsupported schemaVersion");
   if (state.scenario !== "europe-1936") errors.push("Unsupported scenario");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(state.date)) errors.push("date must be YYYY-MM-DD");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(state.date)) errors.push("date must be YYYY-MM-DD");
+  else {
+    const [year, month, day] = state.date.split("-").map(Number);
+    const parsed = new Date(Date.UTC(year!, month! - 1, day!));
+    if (month! < 1 || month! > 12 || parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month! - 1 || parsed.getUTCDate() !== day) {
+      errors.push("date must be a real calendar date");
+    }
+    if (day !== 1) errors.push("simulation date must be the first day of a month");
+  }
   if (!Number.isInteger(state.tick) || state.tick < 0) errors.push("tick must be a non-negative integer");
   if (!Number.isInteger(state.seed)) errors.push("seed must be an integer");
   for (const [id, c] of Object.entries(state.countries)) {
