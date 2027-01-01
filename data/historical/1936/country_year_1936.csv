@@ -1,0 +1,2 @@
+scenario_date,entity_id,entity_name_en,entity_name_ar,entity_status,mpd_countrycode,cow_state_id,population_thousands,urban_population_thousands,gdp_per_capita_2011_intl_dollars,gdp_total_2011_intl_dollars,military_personnel_thousands,military_expenditure_nmc_units,energy_consumption_nmc_units,iron_steel_nmc_units,cinc,confidence,review_status,source_notes
+1936-01-01,,,,,,,,,,,,,,,,,unreviewed,
