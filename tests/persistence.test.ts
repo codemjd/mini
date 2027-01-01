@@ -80,6 +80,23 @@ describe("Supabase campaign persistence adapter", () => {
     );
   });
 
+  it("rejects unsupported snapshot schema versions before persistence", async () => {
+    const client = makeClient();
+    const advanced = advanceMonth(initial);
+    const unsupportedSnapshot = {
+      ...advanced.state,
+      schemaVersion: 1,
+    } as unknown as WorldState;
+
+    await expect(commitCampaignTick(client, {
+      ...inputBase,
+      events: advanced.events,
+      snapshot: unsupportedSnapshot,
+    })).rejects.toThrow(/unsupported snapshot schemaVersion/);
+
+    expect(client.rpc).not.toHaveBeenCalled();
+  });
+
   it("does not call the database when the snapshot tick is inconsistent", async () => {
     const client = makeClient();
     const advanced = advanceMonth(initial);
