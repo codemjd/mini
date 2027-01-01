@@ -47,7 +47,7 @@ export interface CountryState {
 }
 
 export interface WorldState {
-  schemaVersion: 1;
+  schemaVersion: 2;
   scenario: "europe-1936";
   date: ISODate;
   tick: number;
