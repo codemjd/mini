@@ -1,49 +1,56 @@
 import { describe, expect, it } from "vitest";
 import {
-  fromMinorUnits,
   settleMonthlyBudget,
-  toMinorUnits,
   validateMonthlyBudget,
 } from "../src/engine";
 
 describe("itemized monthly budget", () => {
   const budget = {
     revenueLines: [
-      { id: "trade", category: "trade" as const, amountMinorUnits: 500 },
-      { id: "tax", category: "taxation" as const, amountMinorUnits: 2000 },
+      { id: "trade", category: "trade" as const, amountUnits: 120 },
+      { id: "tax", category: "taxation" as const, amountUnits: 480 },
     ],
     expenseLines: [
-      { id: "military", category: "military" as const, amountMinorUnits: 700 },
-      { id: "administration", category: "administration" as const, amountMinorUnits: 1500 },
+      { id: "military", category: "military" as const, amountUnits: 168 },
+      { id: "administration", category: "administration" as const, amountUnits: 360 },
     ],
   };
 
-  it("totals itemized lines in integer minor units with stable ordering", () => {
-    const result = settleMonthlyBudget(10000, budget);
+  it("totals itemized lines in integer accounting units with stable ordering", () => {
+    const result = settleMonthlyBudget(24000, budget);
     expect(result).toMatchObject({
-      openingTreasuryMinorUnits: 10000,
-      revenueMinorUnits: 2500,
-      expenseMinorUnits: 2200,
-      netMinorUnits: 300,
-      closingTreasuryMinorUnits: 10300,
+      openingTreasuryUnits: 24000,
+      revenueUnits: 600,
+      expenseUnits: 528,
+      netUnits: 72,
+      closingTreasuryUnits: 24072,
     });
     expect(result.revenueLines.map((line) => line.id)).toEqual(["tax", "trade"]);
     expect(result.expenseLines.map((line) => line.id)).toEqual(["administration", "military"]);
   });
 
+  it("represents pre-decimal sterling directly in pence, without assuming 100 units per pound", () => {
+    // In the 1936-era £sd system, £1 = 240 pence; this ledger stores the pence as integers.
+    const result = settleMonthlyBudget(240, {
+      revenueLines: [{ id: "revenue", category: "trade", amountUnits: 12 }],
+      expenseLines: [{ id: "cost", category: "administration", amountUnits: 3 }],
+    });
+    expect(result.closingTreasuryUnits).toBe(249);
+  });
+
   it("supports deficits and preserves negative treasury when inputs require it", () => {
     const result = settleMonthlyBudget(1000, {
-      revenueLines: [{ id: "tax", category: "taxation", amountMinorUnits: 100 }],
-      expenseLines: [{ id: "military", category: "military", amountMinorUnits: 1400 }],
+      revenueLines: [{ id: "tax", category: "taxation", amountUnits: 100 }],
+      expenseLines: [{ id: "military", category: "military", amountUnits: 1400 }],
     });
-    expect(result.netMinorUnits).toBe(-1300);
-    expect(result.closingTreasuryMinorUnits).toBe(-300);
+    expect(result.netUnits).toBe(-1300);
+    expect(result.closingTreasuryUnits).toBe(-300);
   });
 
   it("rejects duplicate IDs across revenue and expense lines", () => {
     const invalid = {
-      revenueLines: [{ id: "shared", category: "taxation" as const, amountMinorUnits: 100 }],
-      expenseLines: [{ id: "shared", category: "military" as const, amountMinorUnits: 20 }],
+      revenueLines: [{ id: "shared", category: "taxation" as const, amountUnits: 100 }],
+      expenseLines: [{ id: "shared", category: "military" as const, amountUnits: 20 }],
     };
     expect(validateMonthlyBudget(invalid)).toContain("duplicate budget line id: shared");
     expect(() => settleMonthlyBudget(0, invalid)).toThrow(/duplicate budget line id/);
@@ -51,29 +58,23 @@ describe("itemized monthly budget", () => {
 
   it("rejects fractional, negative and unsafe line amounts", () => {
     expect(() => settleMonthlyBudget(0, {
-      revenueLines: [{ id: "bad", category: "taxation", amountMinorUnits: 1.5 }],
+      revenueLines: [{ id: "bad", category: "taxation", amountUnits: 1.5 }],
       expenseLines: [],
     })).toThrow(/non-negative safe integer/);
     expect(() => settleMonthlyBudget(0, {
-      revenueLines: [{ id: "bad", category: "taxation", amountMinorUnits: -1 }],
+      revenueLines: [{ id: "bad", category: "taxation", amountUnits: -1 }],
       expenseLines: [],
     })).toThrow(/non-negative safe integer/);
     expect(() => settleMonthlyBudget(0, {
-      revenueLines: [{ id: "bad", category: "taxation", amountMinorUnits: Number.MAX_SAFE_INTEGER + 1 }],
+      revenueLines: [{ id: "bad", category: "taxation", amountUnits: Number.MAX_SAFE_INTEGER + 1 }],
       expenseLines: [],
     })).toThrow(/non-negative safe integer/);
   });
 
   it("guards treasury and aggregate overflow", () => {
     expect(() => settleMonthlyBudget(Number.MAX_SAFE_INTEGER, {
-      revenueLines: [{ id: "one", category: "other", amountMinorUnits: 1 }],
+      revenueLines: [{ id: "one", category: "other", amountUnits: 1 }],
       expenseLines: [],
     })).toThrow(/safe integer range/);
-  });
-
-  it("converts major/minor currency units without rounding away fractions", () => {
-    expect(toMinorUnits(12.34)).toBe(1234);
-    expect(fromMinorUnits(1234)).toBe(12.34);
-    expect(() => toMinorUnits(1.001)).toThrow(/two decimal places/);
   });
 });
