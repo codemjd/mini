@@ -15,11 +15,12 @@ const initial: WorldState = {
   countries: {
     test: {
       id: "test",
-      name: "Test Republic",
-      currency: "TST",
-      treasury: 100,
-      monthlyIncome: 25,
-      monthlyExpenses: 20,
+      name: "Test Britain",
+      currency: "GBP",
+      currencyUnitsPerMajorUnit: 240,
+      treasuryUnits: 24000,
+      monthlyIncomeUnits: 6000,
+      monthlyExpensesUnits: 4800,
       stability: 70,
       manpower: 10,
     },
