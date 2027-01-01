@@ -56,8 +56,8 @@ export async function commitCampaignTick(
   } = input;
 
   if (!campaignId.trim()) throw new CampaignPersistenceError("campaignId is required");
-  if (!Number.isInteger(expectedTick) || expectedTick < 0) {
-    throw new CampaignPersistenceError("expectedTick must be a non-negative integer");
+  if (!Number.isInteger(expectedTick) || expectedTick < 0 || expectedTick >= 2147483647) {
+    throw new CampaignPersistenceError("expectedTick must be a non-negative supported integer");
   }
   if (!commitKey.trim() || commitKey.length > 200) {
     throw new CampaignPersistenceError("commitKey must contain 1–200 characters");
@@ -95,6 +95,7 @@ export async function commitCampaignTick(
       event_type: event.type,
       payload: {
         ...event.payload,
+        event_tick: event.tick,
         event_date: event.date,
         ...(event.countryId ? { country_id: event.countryId } : {}),
       },
