@@ -3,6 +3,7 @@ import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./lib/database.types";
 import { isSupabaseConfigured, supabase } from "./lib/supabaseClient";
 import { HistoricalReadinessPanel } from "./features/historical/HistoricalReadinessPanel";
+import { HistoricalImportPanel } from "./features/historical/HistoricalImportPanel";
 
 type Client = SupabaseClient<Database>;
 type CampaignSummary = Pick<
@@ -268,6 +269,7 @@ function App() {
       </div>
       <CampaignDashboard client={client} />
       <HistoricalReadinessPanel client={client} />
+      {session.user.app_metadata?.historical_data_importer === true && <HistoricalImportPanel client={client} />}
       <footer className="app-footer">
         <span>استراتيجية 1936 · واجهة تطويرية</span>
         <span>لا توجد محاكاة نشطة حتى اعتماد البيانات</span>
