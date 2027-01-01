@@ -41,3 +41,20 @@ The helper writes the event batch, a snapshot tagged with the state's `schemaVer
 - The checksum is supplied by the caller; PostgreSQL stores and compares it but does not calculate the cryptographic digest.
 - The RPC and grants have been installed and inspected. End-to-end writes under a real authenticated campaign owner still need integration testing.
 - Campaign snapshots are JSON world-state payloads, not an independently verified historical dataset.
+
+
+## Historical GIS import boundary
+
+Migration 20270101213924_secure_historical_geojson_import_rpc adds an atomic import function.
+
+- The public RPC wrapper is SECURITY INVOKER and executable only by service_role.
+- Its implementation lives in the non-public private schema as SECURITY DEFINER with an empty search_path.
+- The Edge Function import-historical-geojson requires a valid JWT and app_metadata.historical_data_importer=true.
+- The Edge Function uses the service-role secret only in the server runtime; it never exposes it to the browser or repository.
+- It checks the source registry, commercial permission, source years, checksum and attribution before importing.
+- Imports are limited to 5 MiB and 250 features per batch. Duplicate entity/source feature keys and unsupported temporal or geometry metadata are rejected.
+- Database writes are transactional: a failed feature rolls back the batch.
+- Imported entities and boundaries are assigned review_status=candidate. A separate reviewer must verify them before they can be included in a published release.
+- The browser roles anon and authenticated cannot execute the import RPC.
+
+To authorize a trusted data reviewer, an administrator must set the app_metadata claim historical_data_importer=true for that Auth user. This is server-controlled metadata and must never be accepted from user-editable metadata or a browser form.

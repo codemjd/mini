@@ -59,3 +59,34 @@ PostGIS is installed in the dedicated extensions schema. The application stores 
 9. Published/retired releases and their referenced source records are immutable. Publish a new release for corrections.
 
 No source archive or historical province data has been imported as part of this schema setup. All current staging and release tables remain empty.
+
+
+## 7. Secure GeoJSON importer
+
+Supabase Edge Function: import-historical-geojson
+
+- Endpoint: https://vqkkwptbvzlgxbwvtscz.supabase.co/functions/v1/import-historical-geojson
+- JWT verification is enabled.
+- The caller must be an authenticated user whose app_metadata contains historical_data_importer = true. This claim must be granted by a trusted administrator; it cannot be self-assigned through the app's public profile.
+- The function uses the server-side service-role key from the Edge Runtime environment only. The key is never sent to the browser or written into the repository.
+- Allowed browser origins are the published GitHub Pages app and local Vite development.
+- The request is limited to 5 MiB and 250 features per batch.
+- The source must already be registered, reviewed, commercially permitted, and explicitly cover 1936. A source SHA-256 and required attribution must be present.
+- The importer validates unique entity/source-feature keys, time validity, source vintage, temporal basis, precision, and closed WGS84 Polygon/MultiPolygon rings.
+- The database writes each batch transactionally. If any row fails, the transaction is rolled back.
+- Imported entities and boundaries are always created as candidate records. Import permission does not imply historical approval or publication.
+- The RPC accepts service_role only; anon and authenticated roles cannot call it directly.
+
+Request body shape:
+
+```json
+{
+  "sourceKey": "REGISTERED_SOURCE_KEY",
+  "featureCollection": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}
+```
+
+Before enabling a reviewer/importer account, a trusted administrator must set the app_metadata claim in Supabase Auth. Do not place a service-role key or an importer secret in any VITE_ variable.

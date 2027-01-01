@@ -455,6 +455,10 @@ export type Database = {
         }
         Returns: Json
       }
+      import_historical_geojson_batch: {
+        Args: { p_features: Json; p_source_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
