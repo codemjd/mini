@@ -1,0 +1,25 @@
+import type { WorldState } from "./types";
+
+export function validateWorld(state: WorldState): string[] {
+  const errors: string[] = [];
+  if (state.schemaVersion !== 1) errors.push("Unsupported schemaVersion");
+  if (state.scenario !== "europe-1936") errors.push("Unsupported scenario");
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(state.date)) errors.push("date must be YYYY-MM-DD");
+  if (!Number.isInteger(state.tick) || state.tick < 0) errors.push("tick must be a non-negative integer");
+  if (!Number.isInteger(state.seed)) errors.push("seed must be an integer");
+  for (const [id, c] of Object.entries(state.countries)) {
+    if (c.id !== id) errors.push(`Country key/id mismatch: ${id}`);
+    if (!c.name.trim()) errors.push(`Country ${id} has empty name`);
+    for (const field of ["treasury","monthlyIncome","monthlyExpenses","stability","manpower"] as const) {
+      if (!Number.isFinite(c[field])) errors.push(`Country ${id} has invalid ${field}`);
+    }
+    if (c.stability < 0 || c.stability > 100) errors.push(`Country ${id} stability outside 0..100`);
+    if (c.manpower < 0) errors.push(`Country ${id} manpower cannot be negative`);
+  }
+  return errors;
+}
+
+export function assertValidWorld(state: WorldState): void {
+  const errors = validateWorld(state);
+  if (errors.length) throw new Error(`Invalid world state: ${errors.join("; ")}`);
+}
