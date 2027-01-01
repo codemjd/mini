@@ -138,7 +138,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
     }
     const headers = new Headers({
       "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+      "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type, x-retry-count, traceparent, tracestate, baggage",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin",
     });

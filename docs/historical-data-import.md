@@ -66,9 +66,9 @@ No source archive or historical province data has been imported as part of this 
 Supabase Edge Function: import-historical-geojson
 
 - Endpoint: https://vqkkwptbvzlgxbwvtscz.supabase.co/functions/v1/import-historical-geojson
-- JWT verification is enabled.
+- The gateway JWT check is disabled so browser CORS preflight can reach the handler. The handler itself verifies the caller's user JWT with Supabase Auth and then enforces the server-controlled importer claim.
 - The caller must be an authenticated user whose app_metadata contains historical_data_importer = true. This claim must be granted by a trusted administrator; it cannot be self-assigned through the app's public profile.
-- The function uses the server-side service-role key from the Edge Runtime environment only. The key is never sent to the browser or written into the repository.
+- The function verifies the user session itself with the project's anon key plus the Authorization bearer token, then uses the server-side service-role key from the Edge Runtime environment only. The key is never sent to the browser or written into the repository.
 - Allowed browser origins are the published GitHub Pages app and local Vite development.
 - The request is limited to 5 MiB and 250 features per batch.
 - The source must already be registered, reviewed, commercially permitted, and explicitly cover 1936. A source SHA-256 and required attribution must be present.
