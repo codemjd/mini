@@ -17,7 +17,7 @@ All three tables have Row Level Security enabled.
 - `authenticated` can read owned events and snapshots, but has no direct insert, update or delete privileges on either history table.
 - Authenticated users cannot directly update or delete campaign rows. Progress is advanced only by the atomic tick RPC.
 
-Migration `20270101202448_least_privilege_campaign_table_grants` applies the base least-privilege grants. Migration `20270101203230_close_direct_campaign_history_writes` removes direct history writes, constrains campaign creation, and makes the tick RPC the only application write path for campaign progress. Migration `20270101203356_hide_privileged_campaign_commit` moves the SECURITY DEFINER implementation into the non-public `private` schema and leaves only a SECURITY INVOKER wrapper in `public`, eliminating the Supabase linter warning for an exposed privileged function.
+Migration `20270101202448_least_privilege_campaign_table_grants` applies the base least-privilege grants. Migration `20270101203230_close_direct_campaign_history_writes` removes direct history writes, constrains campaign creation, and makes the tick RPC the only application write path for campaign progress. Migration `20270101203356_hide_privileged_campaign_commit` moves the SECURITY DEFINER implementation into the non-public `private` schema and leaves only a SECURITY INVOKER wrapper in `public`, eliminating the Supabase linter warning for an exposed privileged function. Migration `20270101203522_versioned_campaign_snapshots` requires world-state schema version 2, stores it in `campaign_snapshots.state_version`, and verifies the entire snapshot on an idempotent retry.
 
 ## Atomic monthly commit
 
