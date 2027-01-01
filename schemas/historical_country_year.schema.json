@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Strategy 1936 historical country-year record",
+  "type": "object",
+  "required": [
+    "scenario_date",
+    "entity_id",
+    "entity_name_en",
+    "review_status"
+  ],
+  "properties": {
+    "scenario_date": {
+      "type": "string",
+      "format": "date",
+      "const": "1936-01-01"
+    },
+    "entity_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_name_en": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_name_ar": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "entity_status": {
+      "enum": [
+        "sovereign_state",
+        "dependent_territory",
+        "special_status",
+        "disputed",
+        "unknown",
+        null
+      ]
+    },
+    "mpd_countrycode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cow_state_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "population_thousands": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "urban_population_thousands": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "gdp_per_capita_2011_intl_dollars": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "gdp_total_2011_intl_dollars": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "military_personnel_thousands": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "military_expenditure_nmc_units": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "energy_consumption_nmc_units": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "iron_steel_nmc_units": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cinc": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        null
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "unreviewed",
+        "source_checked",
+        "cross_checked",
+        "approved",
+        "rejected"
+      ]
+    },
+    "source_notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
