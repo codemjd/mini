@@ -11,3 +11,16 @@
 9. Do not compare military expenditure or industrial output until source units and definitions are understood.
 10. No synthetic province splitting may be labeled historical.
 11. Every released data package must include attribution, source versions, license review, and checksums.
+
+## Publication and GIS release gates
+
+12. Every boundary must reference a registered source ID and source feature key; display names are never join keys.
+13. Every feature must carry valid_from and valid_to dates. A feature outside the scenario date is excluded.
+14. A nearest-year snapshot, modern substitute, or generated polygon cannot be labeled as a 1936 boundary.
+15. A dated_snapshot must name the exact vintage year; for this scenario it must be 1936.
+16. A documented_change_history must carry evidence for each territorial change needed to reconstruct the scenario date.
+17. Only reviewed sources with explicit commercial redistribution permission may enter a commercial scenario release.
+18. Record a SHA-256 digest for every archived source package and published release manifest.
+19. Use WGS84 GeoJSON; polygons must have closed rings, valid coordinate ranges, and valid PostGIS geometry.
+20. The published release is immutable. Corrections create a new release version; do not silently overwrite an approved historical source.
+21. The 1936 release gate requires at least 150 independently reviewed provinces and at least one playable country. Counts alone never prove correctness.
