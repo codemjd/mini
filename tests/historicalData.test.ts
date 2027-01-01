@@ -167,11 +167,8 @@ describe("historical GeoJSON provenance validation", () => {
   });
 
   it("rejects unknown source year coverage", () => {
-    const result = validate(polygon, {
-      ...source,
-      dataYearFrom: undefined,
-      dataYearTo: undefined,
-    });
+    const { dataYearFrom: _from, dataYearTo: _to, ...sourceWithoutYearCoverage } = source;
+    const result = validate(polygon, sourceWithoutYearCoverage);
     expect(result.issues.map((item) => item.code)).toContain("source_temporal_coverage_missing");
   });
 
