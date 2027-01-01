@@ -149,9 +149,10 @@ export function PublishedScenarioMap({ client }: { client: Client }) {
     destroyRef.current = null;
   }, []);
 
-  const selectedName = selected?.properties?.nameAr ??
+  const selectedNameValue = selected?.properties?.nameAr ??
     selected?.properties?.nameEn ??
     selected?.properties?.canonicalKey;
+  const selectedName = typeof selectedNameValue === "string" ? selectedNameValue : null;
 
   return (
     <section className="published-map-panel" aria-labelledby="published-map-heading">
