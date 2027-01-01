@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { advanceMonth, IdempotentEventStore, nextMonth, validateWorld, type WorldState } from "../src/engine";
 
 const initial: WorldState = {
-  schemaVersion: 1, scenario: "europe-1936", date: "1936-01-01", tick: 0, seed: 1936,
+  schemaVersion: 2, scenario: "europe-1936", date: "1936-01-01", tick: 0, seed: 1936,
   countries: {
     test: {
       id: "test", name: "Test Britain", currency: "GBP", currencyUnitsPerMajorUnit: 240,
