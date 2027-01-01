@@ -14,7 +14,7 @@ type SourceRow = Pick<
 >;
 
 interface ImportResult {
-  imported?: number;
+  result?: { imported_candidates?: unknown };
   detail?: string;
   error?: string;
 }
