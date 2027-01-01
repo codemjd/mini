@@ -34,6 +34,7 @@ export interface CommitCampaignTickResult {
   tick: number;
   date: string;
   eventCount?: number;
+  stateVersion: number;
 }
 
 export class CampaignPersistenceError extends Error {
@@ -56,6 +57,9 @@ export async function commitCampaignTick(
   } = input;
 
   if (!campaignId.trim()) throw new CampaignPersistenceError("campaignId is required");
+  if (snapshot.schemaVersion !== 2) {
+    throw new CampaignPersistenceError("unsupported snapshot schemaVersion");
+  }
   if (!Number.isInteger(expectedTick) || expectedTick < 0 || expectedTick >= 2147483647) {
     throw new CampaignPersistenceError("expectedTick must be a non-negative supported integer");
   }
@@ -115,6 +119,7 @@ export async function commitCampaignTick(
     typeof result.idempotent !== "boolean" ||
     result.tick !== nextTick ||
     result.date !== snapshot.date ||
+    result.state_version !== snapshot.schemaVersion ||
     (result.event_count !== undefined && typeof result.event_count !== "number")
   ) {
     throw new CampaignPersistenceError("database tick commit response failed validation");
@@ -125,6 +130,7 @@ export async function commitCampaignTick(
     idempotent: result.idempotent,
     tick: nextTick,
     date: snapshot.date,
+    stateVersion: snapshot.schemaVersion,
     ...(typeof result.event_count === "number" ? { eventCount: result.event_count } : {}),
   };
 }
