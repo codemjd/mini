@@ -90,3 +90,20 @@ Request body shape:
 ```
 
 Before enabling a reviewer/importer account, a trusted administrator must set the app_metadata claim in Supabase Auth. Do not place a service-role key or an importer secret in any VITE_ variable.
+
+
+## 8. Manual database integration test
+
+A rollback-only integration test is stored at:
+
+supabase/tests/historical-data-integrity.integration.sql
+
+Run it with an administrative Postgres connection after applying the historical migrations. It verifies:
+
+- An empty 1936 release cannot be published.
+- A self-intersecting polygon is rejected by the PostGIS trigger.
+- A valid, commercially approved test source can stage one candidate feature through the service-only batch RPC.
+- The resulting geometry is valid WGS84 and remains candidate, not approved.
+- The complete test transaction is rolled back so no fixture rows remain.
+
+This test exercises database guards directly. The authenticated Edge Function still separately checks the caller JWT and the app_metadata.historical_data_importer role before it uses the service key.
