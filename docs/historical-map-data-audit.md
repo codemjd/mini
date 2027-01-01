@@ -81,3 +81,29 @@ No 1936 province dataset has been imported into the game yet. The map renderer i
 ## Current conclusion
 
 No reviewed source in this round provides a verified, commercially distributable, Europe-wide 1936 administrative layer with at least 150 provinces. The historical data registry must remain empty of approved boundary records until specific layers satisfy the release gates. This is preferable to publishing false historical precision.
+
+
+## SUNGEO SHGIS — stronger temporal candidate, but not commercially cleared
+
+Official GIS page: https://www.sungeo.org/sungeo-historical-gis-boundaries  
+Documentation: https://www.sungeo.org/documentation  
+Terms of use: https://www.sungeo.org/about
+
+The SHGIS documentation reports:
+- 68 polities globally.
+- ADM0, ADM1, ADM2 and ADM3 geographic levels.
+- Year availability spanning 1895–1982, varying by polity.
+- Downloadable GIS files in GeoJSON format.
+
+This makes SUNGEO a materially stronger temporal research lead than a 1930/1938-only atlas. It may contain 1936 data for some countries, but the project-wide date span does not prove that every European polity has a 1936 polygon or the desired administrative level.
+
+Critical licensing restriction:
+- SUNGEO states its archive is shared under ODbL and individual database contents under the Database Contents License.
+- The terms say the material is for research/educational purposes and that, unless otherwise indicated, commercial distribution or use requires express permission from SUNGEO leadership; permission may also be needed from the underlying data provider.
+- Decision: candidate for source discovery and internal research only. Do not copy polygons into a commercial game until written commercial permission and all upstream provider permissions are obtained.
+
+The source list should be queried country by country for 1936 and ADM1/ADM2/ADM3. A global range alone is not sufficient.
+
+## MPIDR German Empire annual series
+
+The CensusMosaic catalogue identifies a German Empire administrative series for 1871–1945, with geographic detail varying by state and time. This is a promising source for a country-specific annual 1936 reconstruction. However, the wider collection's public terms are limited to non-commercial scientific research. It remains a research-only lead unless suitable redistribution permissions are obtained. The archive's internal citations and underlying EuroGeographics rights must be inspected before any derivative use.

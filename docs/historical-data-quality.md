@@ -24,3 +24,8 @@
 19. Use WGS84 GeoJSON; polygons must have closed rings, valid coordinate ranges, and valid PostGIS geometry.
 20. The published release is immutable. Corrections create a new release version; do not silently overwrite an approved historical source.
 21. The 1936 release gate requires at least 150 independently reviewed provinces and at least one playable country. Counts alone never prove correctness.
+
+
+22. Project-level temporal coverage is not country-level coverage. A source range such as 1895–1982 must be checked against each requested polity, year and administrative level.
+23. Research-only or non-commercial data may inform historical investigation but must not be copied into a commercial release without explicit written permission from the archive and any upstream provider.
+24. A temporal dataset must record whether a feature is a direct date snapshot, a documented reconstruction or a nearest-year carry-forward; these methods cannot share one confidence label.
