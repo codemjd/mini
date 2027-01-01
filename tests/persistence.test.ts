@@ -3,6 +3,7 @@ import { advanceMonth, type WorldState } from "../src/engine";
 import {
   commitCampaignTick,
   type CampaignRpcClient,
+  type RpcResult,
 } from "../src/persistence/supabaseCampaignStore";
 
 const initial: WorldState = {
@@ -24,7 +25,7 @@ const initial: WorldState = {
   },
 };
 
-function makeClient(response = {
+function makeClient(response: RpcResult = {
   data: { ok: true, idempotent: false, tick: 1, date: "1936-02-01", event_count: 2 },
   error: null,
 }): CampaignRpcClient {
