@@ -3,7 +3,7 @@ import type { WorldState } from "./types";
 
 export function validateWorld(state: WorldState): string[] {
   const errors: string[] = [];
-  if (state.schemaVersion !== 1) errors.push("Unsupported schemaVersion");
+  if (state.schemaVersion !== 2) errors.push("Unsupported schemaVersion");
   if (state.scenario !== "europe-1936") errors.push("Unsupported scenario");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(state.date)) errors.push("date must be YYYY-MM-DD");
   else {
