@@ -21,6 +21,7 @@ export interface CampaignRpcClient {
 export interface CommitCampaignTickInput {
   campaignId: string;
   expectedTick: number;
+  expectedDate: string;
   commitKey: string;
   events: WorldEvent[];
   snapshot: WorldState;
@@ -50,7 +51,9 @@ export async function commitCampaignTick(
   client: CampaignRpcClient,
   input: CommitCampaignTickInput,
 ): Promise<CommitCampaignTickResult> {
-  const { campaignId, expectedTick, commitKey, events, snapshot, checksum } = input;
+  const {
+    campaignId, expectedTick, expectedDate, commitKey, events, snapshot, checksum,
+  } = input;
 
   if (!campaignId.trim()) throw new CampaignPersistenceError("campaignId is required");
   if (!Number.isInteger(expectedTick) || expectedTick < 0) {
@@ -67,11 +70,8 @@ export async function commitCampaignTick(
   if (snapshot.tick !== nextTick) {
     throw new CampaignPersistenceError("snapshot tick does not match expectedTick + 1");
   }
-  if (snapshot.date !== nextMonth(snapshot.date === "1936-01-01" && expectedTick === 0
-    ? "1936-01-01"
-    : snapshot.date)) {
-    // The authoritative month transition is checked below against event dates.
-    throw new CampaignPersistenceError("snapshot date is invalid");
+  if (snapshot.date !== nextMonth(expectedDate)) {
+    throw new CampaignPersistenceError("snapshot date does not match the next campaign month");
   }
 
   const ids = new Set<string>();
