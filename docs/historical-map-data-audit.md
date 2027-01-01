@@ -107,3 +107,62 @@ The source list should be queried country by country for 1936 and ADM1/ADM2/ADM3
 ## MPIDR German Empire annual series
 
 The CensusMosaic catalogue identifies a German Empire administrative series for 1871–1945, with geographic detail varying by state and time. This is a promising source for a country-specific annual 1936 reconstruction. However, the wider collection's public terms are limited to non-commercial scientific research. It remains a research-only lead unless suitable redistribution permissions are obtained. The archive's internal citations and underlying EuroGeographics rights must be inspected before any derivative use.
+
+
+## New source review — 2 January 2027
+
+### France — TRF-GIS (priority candidate)
+
+Official catalog: https://www.data.gouv.fr/datasets/systeme-dinformation-geographique-de-la-france-de-la-troisieme-republique-1870-1940
+
+TRF-GIS states that it provides annual nomenclatures and shapefiles for metropolitan France from 1870 to 1940, including departments, arrondissements, and cantons. The official catalog marks the data as CC BY 4.0 and says the files are downloadable without registration. This is the strongest candidate found so far for a genuinely date-specific 1936 internal administrative layer.
+
+Citation: Gay, Victor (2021), “Mapping the Third Republic: A Geographic Information System of France (1870–1940),” *Historical Methods* 54(4), 189–207, DOI 10.1080/01615440.2021.1937421.
+
+Decision: high-priority candidate, not yet imported. The actual year-1936 files at the relevant administrative level still need to be downloaded, checked for provenance and geometry, hashed, and reviewed independently.
+
+### Italy — Istat 1936 census geography (priority reconstructed candidate)
+
+Official page: https://www.istat.it/notizia/confini-statistico-amministrativi-analisi-storica/
+
+Istat provides a 1936 census-date ZIP and says provincial shapefiles are available for the 1931–1981 census years. The published page also explicitly warns that municipal boundaries before 1991 were reconstructed by translating 2011 municipal geography into historical administrative/statistical partitions, so some approximation may remain. Istat says these boundaries are valid for statistical purposes.
+
+The Istat legal notice states that, unless a specific file says otherwise, published site content is CC BY 4.0 and may be reused and adapted commercially with attribution. The archive's own metadata and component-source notices still need inspection before importing the geometry.
+
+Decision: high-priority reconstructed statistical candidate. Store it as reconstructed geometry, retain the 1936 census validity, and do not imply survey-level precision.
+
+### Poland — circa-1934 voivodeships
+
+Official GeoNode layer: https://data.atlasfontium.pl/layers/geonode:a__1934_rp_wojewodztwa
+
+The layer is CC BY 4.0 and represents Second Polish Republic voivodeships circa 1934, derived from a 1:1,000,000 map. It is not a 1936 snapshot.
+
+Decision: candidate for a documented 1934–1936 change review only. The coarser scale and two-year temporal offset must be retained in metadata; no automatic relabeling as a 1936 map.
+
+### Spain — mapSpainHist
+
+Project: https://pauvallprat.github.io/mapSpainHist/
+
+The 2026 dataset provides province and municipal boundaries at census dates, including 1930 and 1940. It also provides separate electoral constituencies for 1936, but these must not be confused with provincial administrative boundaries. The project warns that most historical municipal geometries are approximate reconstructions. The Zenodo data deposit is CC BY 4.0; the R package code is MIT.
+
+Decision: reference only for 1936 provincial mapping unless an independently defensible reconstruction is produced from dated administrative-change evidence. Preserve the approximation warning.
+
+### Yugoslavia — SERBIE20
+
+Project: https://serbie20.rs/en/mapping/
+
+The project describes a high-precision GIS based on digitized administrative maps and the 1921/1931 census, with county boundaries and associated historical attributes. The project page does not state a data redistribution license or prove an exact 1936 geometry.
+
+Decision: research lead only; seek the data license and reconstruct 1936 changes before any commercial reuse.
+
+### Germany — MPIDR and Histriphy candidates
+
+- The MPIDR German Empire series advertises annual administrative divisions 1871–1945, but geographic detail varies by state and year. The MPIDR collection is expressly limited to non-commercial scientific use, so it remains research-only.
+- Histriphy lists one 1936 German Reich national boundary in several GIS formats. Its download terms permit use in commercial creative work with credit but explicitly prohibit redistributing the downloaded file; its source citation is still awaiting editorial completion. It is not a province layer and is not approved for bundling in the game.
+- BKG VG-Hist starts in 1945, so it does not cover the scenario.
+
+## Updated conclusion
+
+France now has a strong annual, commercial-license candidate for 1936 departments/arrondissements/cantons. Italy has a 1936 census-date provincial layer with a clear reconstruction/approximation warning and a default CC BY 4.0 reuse basis, subject to file-level verification. These improve the prospects for regional coverage but do not yet establish a complete, commercially cleared, Europe-wide 1936 administrative layer with 150 verified provinces.
+
+No source has been imported into the production GIS tables in this review round. All candidates remain outside the approved release until their actual data files, hashes, source lineage, temporal validity, and geometry pass review.
