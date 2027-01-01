@@ -4,13 +4,20 @@
 
 Supabase stores campaign progress; the deterministic simulation engine remains authoritative for calculating world state. Model output must never write the world snapshot directly.
 
-## Tables
+## Tables and access boundary
 
 - `campaigns`: owner, scenario, simulation date, current tick, last completed tick and status.
 - `campaign_events`: ordered event log, per-campaign sequence number and idempotency key.
 - `campaign_snapshots`: versioned JSON world snapshots and a caller-supplied state checksum.
 
-All three tables have Row Level Security enabled. Campaign ownership is enforced through the existing owner policies. Migration `20270101202448_least_privilege_campaign_table_grants` removes all direct table privileges from `anon`; authenticated users receive only SELECT/INSERT/UPDATE on campaigns and SELECT/INSERT on events and snapshots. Migration `20270101202448_least_privilege_campaign_table_grants` removes all direct table privileges from `anon`; authenticated users receive only SELECT/INSERT/UPDATE on campaigns and SELECT/INSERT on events and snapshots. Append-oriented records cannot be changed or deleted through table grants.
+All three tables have Row Level Security enabled.
+
+- `anon` has no direct table privileges.
+- `authenticated` can read owned campaigns and create an initial campaign only; the insert policy fixes the initial scenario, date, tick, status and title length.
+- `authenticated` can read owned events and snapshots, but has no direct insert, update or delete privileges on either history table.
+- Authenticated users cannot directly update or delete campaign rows. Progress is advanced only by the atomic tick RPC.
+
+Migration `20270101202448_least_privilege_campaign_table_grants` applies the base least-privilege grants. Migration `20270101203230_close_direct_campaign_history_writes` removes direct history writes, constrains campaign creation, and makes the tick RPC the only application write path for campaign progress.
 
 ## Atomic monthly commit
 
@@ -18,9 +25,11 @@ Migration `20270101201943_atomic_campaign_tick_commit` adds:
 
 `public.commit_campaign_tick(uuid, integer, date, text, jsonb, jsonb, text)`
 
-The function runs as SECURITY INVOKER, has an empty search_path, and is executable by authenticated users only. It locks the campaign row, checks ownership and expected tick, requires the next calendar month, appends the event batch, inserts the corresponding snapshot and commit marker, and advances the campaign cursor in the same transaction.
+The function is SECURITY DEFINER, owned by the database migration owner, uses an empty `search_path`, and references tables with schema-qualified names. It is executable by authenticated users only. Before writing, it checks `auth.uid()`, locks the campaign row, and verifies the caller owns the campaign. It rejects inactive campaigns, stale tick numbers, invalid calendar transitions, mismatched snapshots and malformed event batches.
 
-A retry with the same commit key, tick, date, snapshot identity and checksum returns an idempotent success, including retries after later ticks have been committed. Reusing the key with a different commit fails. The later hardening migration `20270101202908_harden_campaign_tick_replay_checks` also requires each event payload to carry the same tick/date as the batch. Conflicting tick numbers and snapshot tick/date mismatches fail before the cursor advances.
+Migration `20270101202908_harden_campaign_tick_replay_checks` requires each event payload to carry the same tick/date as the batch. A retry succeeds only when the commit key, expected tick, date, snapshot identity and checksum all match the original committed tick, including retries after later ticks have been committed.
+
+The function writes the event batch, snapshot and commit marker, then advances the campaign cursor in one database transaction. Any failure rolls the entire transaction back.
 
 ## Client boundary
 
@@ -29,6 +38,6 @@ A retry with the same commit key, tick, date, snapshot identity and checksum ret
 ## Important limits
 
 - No user authentication screens or live Supabase browser client are wired yet.
-- The checksum is supplied by the caller; this migration stores and compares it but does not calculate a cryptographic digest inside PostgreSQL.
-- The RPC has been installed and its role grants verified. End-to-end writes under a real authenticated campaign owner still need integration testing.
-- Campaign snapshots are JSON state payloads, not an independently verified historical dataset.
+- The checksum is supplied by the caller; PostgreSQL stores and compares it but does not calculate the cryptographic digest.
+- The RPC and grants have been installed and inspected. End-to-end writes under a real authenticated campaign owner still need integration testing.
+- Campaign snapshots are JSON world-state payloads, not an independently verified historical dataset.
