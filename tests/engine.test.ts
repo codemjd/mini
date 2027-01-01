@@ -5,8 +5,8 @@ const initial: WorldState = {
   schemaVersion: 1, scenario: "europe-1936", date: "1936-01-01", tick: 0, seed: 1936,
   countries: {
     test: {
-      id: "test", name: "Test Republic", currency: "TST",
-      treasury: 100, monthlyIncome: 25, monthlyExpenses: 20,
+      id: "test", name: "Test Britain", currency: "GBP", currencyUnitsPerMajorUnit: 240,
+      treasuryUnits: 24000, monthlyIncomeUnits: 6000, monthlyExpensesUnits: 4800,
       stability: 70, manpower: 10,
     },
   },
@@ -25,25 +25,30 @@ describe("world validation", () => {
     const bad = structuredClone(initial); bad.countries.test!.stability = 120;
     expect(validateWorld(bad).some((error) => error.includes("stability"))).toBe(true);
   });
-  it("rejects money with more than two decimal places", () => {
-    const bad = structuredClone(initial); bad.countries.test!.treasury = 1.001;
-    expect(validateWorld(bad).some((error) => error.includes("two decimal places"))).toBe(true);
+  it("rejects fractional treasury values", () => {
+    const bad = structuredClone(initial); bad.countries.test!.treasuryUnits = 1.5;
+    expect(validateWorld(bad).some((error) => error.includes("treasuryUnits"))).toBe(true);
+  });
+  it("rejects invalid currency subdivision values", () => {
+    const bad = structuredClone(initial); bad.countries.test!.currencyUnitsPerMajorUnit = 0;
+    expect(validateWorld(bad).some((error) => error.includes("currencyUnitsPerMajorUnit"))).toBe(true);
   });
 });
 
 describe("monthly simulation", () => {
-  it("settles the legacy aggregate budget without floating-point drift", () => {
+  it("settles the legacy aggregate budget in integer currency units", () => {
     const result = advanceMonth(initial);
     expect(result.state.date).toBe("1936-02-01");
     expect(result.state.tick).toBe(1);
-    expect(result.state.countries.test!.treasury).toBe(105);
+    expect(result.state.countries.test!.treasuryUnits).toBe(25200);
     expect(result.events).toHaveLength(2);
     expect(result.events[1]!.payload).toMatchObject({
-      currency: "TST",
-      revenueMinorUnits: 2500,
-      expenseMinorUnits: 2000,
-      netMinorUnits: 500,
-      closingTreasuryMinorUnits: 10500,
+      currency: "GBP",
+      currencyUnitsPerMajorUnit: 240,
+      revenueUnits: 6000,
+      expenseUnits: 4800,
+      netUnits: 1200,
+      closingTreasuryUnits: 25200,
     });
   });
 
@@ -53,31 +58,32 @@ describe("monthly simulation", () => {
       countries: {
         test: {
           id: "test",
-          name: "Test Republic",
-          currency: "TST",
-          treasury: 100,
+          name: "Test Britain",
+          currency: "GBP",
+          currencyUnitsPerMajorUnit: 240,
+          treasuryUnits: 24000,
           stability: 70,
           manpower: 10,
           monthlyBudget: {
             revenueLines: [
-              { id: "trade", category: "trade", amountMinorUnits: 500 },
-              { id: "tax", category: "taxation", amountMinorUnits: 2000 },
+              { id: "trade", category: "trade", amountUnits: 120 },
+              { id: "tax", category: "taxation", amountUnits: 480 },
             ],
             expenseLines: [
-              { id: "military", category: "military", amountMinorUnits: 700 },
-              { id: "administration", category: "administration", amountMinorUnits: 1500 },
+              { id: "military", category: "military", amountUnits: 168 },
+              { id: "administration", category: "administration", amountUnits: 360 },
             ],
           },
         },
       },
     };
     const result = advanceMonth(itemized);
-    expect(result.state.countries.test!.treasury).toBe(103);
+    expect(result.state.countries.test!.treasuryUnits).toBe(24072);
     expect(result.events[1]!.payload).toMatchObject({
-      revenueMinorUnits: 2500,
-      expenseMinorUnits: 2200,
-      netMinorUnits: 300,
-      closingTreasuryMinorUnits: 10300,
+      revenueUnits: 600,
+      expenseUnits: 528,
+      netUnits: 72,
+      closingTreasuryUnits: 24072,
     });
   });
 
@@ -85,13 +91,13 @@ describe("monthly simulation", () => {
     const deficit: WorldState = {
       ...initial,
       countries: {
-        test: { ...initial.countries.test!, monthlyIncome: 10, monthlyExpenses: 25 },
+        test: { ...initial.countries.test!, monthlyIncomeUnits: 2400, monthlyExpensesUnits: 6000 },
       },
     };
     const result = advanceMonth(deficit);
-    expect(result.state.countries.test!.treasury).toBe(85);
+    expect(result.state.countries.test!.treasuryUnits).toBe(20400);
     expect(deficit.date).toBe("1936-01-01");
-    expect(deficit.countries.test!.treasury).toBe(100);
+    expect(deficit.countries.test!.treasuryUnits).toBe(24000);
   });
 });
 
