@@ -1,0 +1,3 @@
+dataset_id,geography,reference_years,admin_level,exact_1936_layer,format,license_review,project_decision,notes
+MPIDR_EUROPE_GIS,Europe,"1900;1930;1960;1990;2003",Varies by country,No,Shapefile ZIP,Pending per-archive review,Potential baseline only,"Must construct a documented 1930-to-1936 change log; no automatic claim of 1936 accuracy"
+CSHAPES_2,Europe and wider world,1886-2019 valid-time coverage,Sovereign state,Not a provincial dataset,GeoJSON/Shapefile/CSV/SQL,CC BY-NC-SA 4.0,Non-commercial only unless separately licensed,"Use only for national borders; not the planned 150 provinces"
