@@ -16,6 +16,7 @@ const initial: WorldState = {
     test: {
       id: "test",
       name: "Test Republic",
+      currency: "TST",
       treasury: 100,
       monthlyIncome: 25,
       monthlyExpenses: 20,
