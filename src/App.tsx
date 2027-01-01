@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./lib/database.types";
 import { isSupabaseConfigured, supabase } from "./lib/supabaseClient";
+import { HistoricalReadinessPanel } from "./features/historical/HistoricalReadinessPanel";
 
 type Client = SupabaseClient<Database>;
 type CampaignSummary = Pick<
@@ -266,6 +267,7 @@ function App() {
         <article className="metric-card"><span>بيانات الخريطة</span><strong>قيد التحقق</strong><small>لا حدود تاريخية معتمدة بعد</small></article>
       </div>
       <CampaignDashboard client={client} />
+      <HistoricalReadinessPanel client={client} />
       <footer className="app-footer">
         <span>استراتيجية 1936 · واجهة تطويرية</span>
         <span>لا توجد محاكاة نشطة حتى اعتماد البيانات</span>
