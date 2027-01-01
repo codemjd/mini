@@ -162,11 +162,15 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return response({ error: "authentication_required" }, 401, origin);
   }
 
+  const bearerToken = authorization.slice("Bearer ".length).trim();
+  if (!bearerToken) {
+    return response({ error: "authentication_required" }, 401, origin);
+  }
+
   const authClient = createClient(SUPABASE_URL, ANON_KEY, {
-    global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: userData, error: authError } = await authClient.auth.getUser();
+  const { data: userData, error: authError } = await authClient.auth.getUser(bearerToken);
   if (authError || !userData.user) {
     return response({ error: "invalid_session" }, 401, origin);
   }
