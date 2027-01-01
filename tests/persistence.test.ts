@@ -64,6 +64,15 @@ describe("Supabase campaign persistence adapter", () => {
         p_expected_tick: 0,
         p_next_date: "1936-02-01",
         p_commit_key: "campaign-1:tick-1",
+        p_events: expect.arrayContaining([
+          expect.objectContaining({
+            idempotency_key: "tick:1:month",
+            payload: expect.objectContaining({
+              event_tick: 1,
+              event_date: "1936-02-01",
+            }),
+          }),
+        ]),
       }),
     );
   });
