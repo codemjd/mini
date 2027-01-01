@@ -13,9 +13,11 @@ No 1936 province dataset has been imported into the game yet. The map renderer i
 - Repository/core license: Apache-2.0.
 - The project documents entities, dated events, source citations, confidence scores, disputed status, and GeoJSON export.
 - Its documentation says imported boundary datasets retain their original licenses. It identifies Natural Earth as public domain and aourednik historical-basemaps as CC BY 4.0.
-- The documented API includes a year snapshot endpoint. The exact 1936 response and its boundary provenance have not yet been verified in this repository.
-- Appropriate role: research/reference for country-level polities, historical names, chronology, and citations.
-- Not yet approved as the source of the 1936 map. It does not establish that 150 administrative provinces are available for the selected scenario.
+- The documented API includes a year snapshot endpoint, but its methodology chooses a boundary snapshot closest to the midpoint of each entity's lifespan. It does not promise that a request for 1936 returns polygons drawn specifically for 1936.
+- The methodology explicitly says AtlasPI is not a primary historical source and that records are AI-assisted; individual records are not systematically reviewed by professional historians.
+- Boundary tiers include modern Natural Earth matches, nearest-period historical-map matches, and generated fallback polygons. Generated polygons are explicitly unsuitable for spatial analysis.
+- Appropriate role: research/reference for country-level polities, names, chronology, citations, and candidate entity records. If geometry is ever used, retain and inspect boundary_source, boundary_aourednik_year, precision, confidence, and each record's source chain.
+- Not approved as the source of the 1936 map. It does not establish that 150 administrative provinces are available, and nearest-period geometry can be anachronistic for the fast-changing 1930s.
 
 ### Natural Earth Vector
 
