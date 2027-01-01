@@ -25,11 +25,11 @@ Migration `20270101201943_atomic_campaign_tick_commit` adds:
 
 `public.commit_campaign_tick(uuid, integer, date, text, jsonb, jsonb, text)`
 
-The function is SECURITY DEFINER, owned by the database migration owner, uses an empty `search_path`, and references tables with schema-qualified names. It is executable by authenticated users only. Before writing, it checks `auth.uid()`, locks the campaign row, and verifies the caller owns the campaign. It rejects inactive campaigns, stale tick numbers, invalid calendar transitions, mismatched snapshots and malformed event batches.
+The public `commit_campaign_tick` entry point is SECURITY INVOKER. It delegates to `private.commit_campaign_tick`, the only SECURITY DEFINER implementation; that helper is owned by the database migration owner, has an empty `search_path`, and references tables with schema-qualified names. The private schema is not part of the exposed REST schema. The helper is executable by authenticated users only. Before writing, it checks `auth.uid()`, locks the campaign row, and verifies the caller owns the campaign. It rejects inactive campaigns, stale tick numbers, invalid calendar transitions, unsupported snapshot schema versions, mismatched snapshots and malformed event batches.
 
 Migration `20270101202908_harden_campaign_tick_replay_checks` requires each event payload to carry the same tick/date as the batch. A retry succeeds only when the commit key, expected tick, date, snapshot identity and checksum all match the original committed tick, including retries after later ticks have been committed.
 
-The function writes the event batch, snapshot and commit marker, then advances the campaign cursor in one database transaction. Any failure rolls the entire transaction back.
+The helper writes the event batch, a snapshot tagged with the state's `schemaVersion`, and a commit marker, then advances the campaign cursor in one database transaction. Any failure rolls the entire transaction back. A retry also compares the stored JSON snapshot itself against the retry payload.
 
 ## Client boundary
 
