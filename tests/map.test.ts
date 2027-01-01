@@ -20,7 +20,8 @@ const sample: GeoFeature = {
 describe("GeoJSON map projection", () => {
   it("fits a feature into the requested viewport", () => {
     const project = createMapProjection([sample], 800, 400, 20);
-    const points = sample.geometry.coordinates[0].map(project);
+    const outerRing = sample.geometry.coordinates[0] ?? [];
+    const points = outerRing.map(project);
     for (const point of points) {
       expect(point).not.toBeNull();
       expect(point!.x).toBeGreaterThanOrEqual(20);
