@@ -1,5 +1,5 @@
 import type { TickResult, WorldEvent, WorldState } from "./types";
-import { fromMinorUnits, settleMonthlyBudget, toMinorUnits } from "./economy";
+import { settleMonthlyBudget } from "./economy";
 import { nextMonth } from "./clock";
 import { assertValidWorld } from "./validate";
 
@@ -19,18 +19,18 @@ export function advanceMonth(input: WorldState): TickResult {
         revenueLines: [{
           id: "legacy-income",
           category: "other" as const,
-          amountMinorUnits: toMinorUnits(country.monthlyIncome!, `${id} monthlyIncome`),
+          amountUnits: country.monthlyIncomeUnits!,
         }],
         expenseLines: [{
           id: "legacy-expenses",
           category: "other" as const,
-          amountMinorUnits: toMinorUnits(country.monthlyExpenses!, `${id} monthlyExpenses`),
+          amountUnits: country.monthlyExpensesUnits!,
         }],
       };
-      const settlement = settleMonthlyBudget(toMinorUnits(country.treasury, `${id} treasury`), budget);
+      const settlement = settleMonthlyBudget(country.treasuryUnits, budget);
       return {
         id,
-        country: { ...country, treasury: fromMinorUnits(settlement.closingTreasuryMinorUnits) },
+        country: { ...country, treasuryUnits: settlement.closingTreasuryUnits },
         settlement,
       };
     });
@@ -46,10 +46,11 @@ export function advanceMonth(input: WorldState): TickResult {
       countryId: id,
       payload: {
         currency: country.currency,
-        revenueMinorUnits: settlement.revenueMinorUnits,
-        expenseMinorUnits: settlement.expenseMinorUnits,
-        netMinorUnits: settlement.netMinorUnits,
-        closingTreasuryMinorUnits: settlement.closingTreasuryMinorUnits,
+        currencyUnitsPerMajorUnit: country.currencyUnitsPerMajorUnit,
+        revenueUnits: settlement.revenueUnits,
+        expenseUnits: settlement.expenseUnits,
+        netUnits: settlement.netUnits,
+        closingTreasuryUnits: settlement.closingTreasuryUnits,
       },
     })),
   ];
