@@ -3,32 +3,13 @@ import { BUDGET_CATEGORIES, type MonthlyBudget } from "./types";
 const categorySet = new Set<string>(BUDGET_CATEGORIES);
 
 export interface BudgetSettlement {
-  openingTreasuryMinorUnits: number;
-  revenueMinorUnits: number;
-  expenseMinorUnits: number;
-  netMinorUnits: number;
-  closingTreasuryMinorUnits: number;
+  openingTreasuryUnits: number;
+  revenueUnits: number;
+  expenseUnits: number;
+  netUnits: number;
+  closingTreasuryUnits: number;
   revenueLines: MonthlyBudget["revenueLines"];
   expenseLines: MonthlyBudget["expenseLines"];
-}
-
-export function toMinorUnits(amount: number, field = "amount"): number {
-  if (!Number.isFinite(amount)) {
-    throw new Error(`${field} must be a finite monetary amount`);
-  }
-
-  const minorUnits = Math.round(amount * 100);
-  if (!Number.isSafeInteger(minorUnits) || Math.abs(amount * 100 - minorUnits) > 1e-7) {
-    throw new Error(`${field} must have at most two decimal places and fit a safe integer`);
-  }
-  return minorUnits;
-}
-
-export function fromMinorUnits(amountMinorUnits: number): number {
-  if (!Number.isSafeInteger(amountMinorUnits)) {
-    throw new Error("minor-unit amount must be a safe integer");
-  }
-  return amountMinorUnits / 100;
 }
 
 export function validateMonthlyBudget(budget: MonthlyBudget): string[] {
@@ -55,8 +36,8 @@ export function validateMonthlyBudget(budget: MonthlyBudget): string[] {
       if (!categorySet.has(line.category)) {
         errors.push(`${side} line ${index} has an unsupported category`);
       }
-      if (!Number.isSafeInteger(line.amountMinorUnits) || line.amountMinorUnits < 0) {
-        errors.push(`${side} line ${index} amountMinorUnits must be a non-negative safe integer`);
+      if (!Number.isSafeInteger(line.amountUnits) || line.amountUnits < 0) {
+        errors.push(`${side} line ${index} amountUnits must be a non-negative safe integer`);
       }
     });
   };
@@ -69,7 +50,7 @@ export function validateMonthlyBudget(budget: MonthlyBudget): string[] {
 function sumLines(lines: MonthlyBudget["revenueLines"], side: string): number {
   let total = 0;
   for (const line of lines) {
-    total += line.amountMinorUnits;
+    total += line.amountUnits;
     if (!Number.isSafeInteger(total)) {
       throw new Error(`${side} total exceeds the safe integer range`);
     }
@@ -77,33 +58,33 @@ function sumLines(lines: MonthlyBudget["revenueLines"], side: string): number {
   return total;
 }
 
-/** Pure, deterministic budget settlement; it never mutates the input plan. */
+/** Pure deterministic settlement in currency-specific integer accounting units. */
 export function settleMonthlyBudget(
-  openingTreasuryMinorUnits: number,
+  openingTreasuryUnits: number,
   budget: MonthlyBudget,
 ): BudgetSettlement {
-  if (!Number.isSafeInteger(openingTreasuryMinorUnits)) {
-    throw new Error("opening treasury must be a safe integer in minor units");
+  if (!Number.isSafeInteger(openingTreasuryUnits)) {
+    throw new Error("opening treasury must be a safe integer in accounting units");
   }
   const errors = validateMonthlyBudget(budget);
   if (errors.length) throw new Error(`Invalid monthly budget: ${errors.join("; ")}`);
 
-  const revenueMinorUnits = sumLines(budget.revenueLines, "revenue");
-  const expenseMinorUnits = sumLines(budget.expenseLines, "expense");
-  const netMinorUnits = revenueMinorUnits - expenseMinorUnits;
-  const closingTreasuryMinorUnits = openingTreasuryMinorUnits + netMinorUnits;
+  const revenueUnits = sumLines(budget.revenueLines, "revenue");
+  const expenseUnits = sumLines(budget.expenseLines, "expense");
+  const netUnits = revenueUnits - expenseUnits;
+  const closingTreasuryUnits = openingTreasuryUnits + netUnits;
 
-  if (!Number.isSafeInteger(netMinorUnits) || !Number.isSafeInteger(closingTreasuryMinorUnits)) {
+  if (!Number.isSafeInteger(netUnits) || !Number.isSafeInteger(closingTreasuryUnits)) {
     throw new Error("monthly settlement exceeds the safe integer range");
   }
 
   const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
   return {
-    openingTreasuryMinorUnits,
-    revenueMinorUnits,
-    expenseMinorUnits,
-    netMinorUnits,
-    closingTreasuryMinorUnits,
+    openingTreasuryUnits,
+    revenueUnits,
+    expenseUnits,
+    netUnits,
+    closingTreasuryUnits,
     revenueLines: budget.revenueLines.map((line) => ({ ...line })).sort(byId),
     expenseLines: budget.expenseLines.map((line) => ({ ...line })).sort(byId),
   };
