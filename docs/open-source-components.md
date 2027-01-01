@@ -8,6 +8,10 @@ It does not certify any third-party geographic dataset as historically accurate.
 | PixiJS | WebGL renderer for map polygons, layers, selection and camera interaction | 8.24.0 | MIT | https://github.com/pixijs/pixijs |
 | d3-geo | Geographic projections and GeoJSON geometry calculations | 3.1.2 | ISC | https://github.com/d3/d3-geo |
 
+## Historical data research
+
+See docs/historical-map-data-audit.md for the separate audit of AtlasPI, Natural Earth, historical-basemaps, and CShapes. The data license is not inherited from the renderer license, and no historical polygons have been imported yet.
+
 ## Integration boundary
 
 - src/map/geoProjection.ts contains the projection and geometry adapter.
