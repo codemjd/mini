@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./lib/database.types";
 import { isSupabaseConfigured, supabase } from "./lib/supabaseClient";
+import { captureEvent, identifyUser, resetUser } from "./lib/analytics";
 import { HistoricalReadinessPanel } from "./features/historical/HistoricalReadinessPanel";
 import { HistoricalImportPanel } from "./features/historical/HistoricalImportPanel";
 import { PublishedScenarioMap } from "./features/historical/PublishedScenarioMap";
@@ -32,6 +33,7 @@ function AuthPanel({ client }: { client: Client }) {
           password,
         });
         if (authError) throw authError;
+        captureEvent("auth_completed", { auth_method: "password" });
         setMessage("تم تسجيل الدخول.");
       } else {
         const { data, error: authError } = await client.auth.signUp({
@@ -39,6 +41,11 @@ function AuthPanel({ client }: { client: Client }) {
           password,
         });
         if (authError) throw authError;
+        if (data.session) {
+          captureEvent("auth_completed", { auth_method: "password", account_created: true });
+        } else {
+          captureEvent("auth_signup_requested", { auth_method: "password" });
+        }
         setMessage(
           data.session
             ? "تم إنشاء الحساب وتسجيل الدخول."
@@ -115,6 +122,7 @@ function CampaignDashboard({ client }: { client: Client }) {
       return;
     }
     setCampaigns(data ?? []);
+    captureEvent("campaign_list_viewed", { campaign_count: (data ?? []).length });
     setLoading(false);
   }, [client]);
 
@@ -190,13 +198,16 @@ function App() {
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return; }
     let mounted = true;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (nextSession) identifyUser(nextSession.user.id);
+      else if (event === "SIGNED_OUT") resetUser();
       if (mounted) { setSession(nextSession); setAuthLoading(false); }
     });
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return;
       if (error) setAuthError(error.message);
       setSession(data.session);
+      if (data.session) identifyUser(data.session.user.id);
       setAuthLoading(false);
     });
     return () => { mounted = false; subscription.unsubscribe(); };
@@ -238,6 +249,7 @@ function App() {
     setAuthError("");
     const { error } = await client.auth.signOut();
     if (error) setAuthError(error.message);
+    else resetUser();
   }
 
   return (
