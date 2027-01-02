@@ -3,7 +3,9 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "npm run typecheck && vite build",
@@ -16,7 +18,8 @@
     "d3-geo": "^3.1.2",
     "pixi.js": "^8.24.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "posthog-js": "^1.469.0"
   },
   "devDependencies": {
     "@types/d3-geo": "^3.1.0",
