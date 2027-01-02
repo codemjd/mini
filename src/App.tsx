@@ -249,7 +249,6 @@ function App() {
     setAuthError("");
     const { error } = await client.auth.signOut();
     if (error) setAuthError(error.message);
-    else resetUser();
   }
 
   return (
