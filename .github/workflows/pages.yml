@@ -35,6 +35,9 @@ jobs:
       - name: Run tests
         run: npm test
       - name: Build static site
+        env:
+          VITE_POSTHOG_PROJECT_TOKEN: ${{ secrets.VITE_POSTHOG_PROJECT_TOKEN }}
+          VITE_POSTHOG_HOST: ${{ vars.VITE_POSTHOG_HOST }}
         run: npm run build -- --base=/mini/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
